@@ -2,6 +2,7 @@
 import json
 import re
 import threading
+import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -80,15 +81,23 @@ def verify_files():
     print("Validated the Hebrew and Greek indexes for all editions.")
 
 
-def choose_language(page, name):
+def choose_text(page, key):
     page.click("#language")
-    page.locator(".translation").filter(has_text=name).click()
+    page.locator(".translation").filter(has=page.locator("strong", has_text=re.compile(f"^{key}$"))).click()
 
 
-def fixed_background(page, name="still"):
+def choose_menus(page, language):
+    page.click("#language")
+    page.click(f"dialog .control.{language}")
+    expect(page.locator("html")).to_have_attribute("lang", language)
+    expect(page.locator(f"dialog .control.{language}")).to_have_attribute("aria-pressed", "true")
+    page.click("#close")
+
+
+def fixed_background(page, name="still", **settings):
     """Keep one background, so that a random one cannot change the result."""
     page.add_init_script("localStorage.getItem('bible.settings') || localStorage.setItem('bible.settings', "
-                         f"JSON.stringify({{background: '{name}'}}))")
+                         f"JSON.stringify({json.dumps({'background': name, **settings})}))")
     return page
 
 
@@ -137,6 +146,7 @@ def run_backgrounds(page, url):
     page.goto(url + "#GRK+BSB/john/1")
     page.click("#type")
     page.click("dialog .control.roots")
+    page.click("dialog .control.on")
     page.click("#close")
     expect(page.locator(".opening b")).to_have_text("en")
     for edition, key in [("GRK", 3588), ("BSB", 3056)]:
@@ -165,7 +175,7 @@ def run_psalms(page, url):
     page.click("#verse-1 [lang=bg] .number")
     expect(find("#dialog-title")).to_have_text("Псалтир 22:1 · BG")
     page.click("#close")
-    choose_language(page, "Български")
+    choose_text(page, "BG")
     expect(page).to_have_url(url + "#BG+BSB/psalms/22/1")
     for source, verse, dest in [("BG+BSB/psalms/9", 22, "#BSB/psalms/10/1"),
                                 ("BG+WEB/psalms/50", 3, "#WEB/psalms/51/1"),
@@ -175,12 +185,22 @@ def run_psalms(page, url):
         expect(find(f"#verse-{verse} .verse").last).to_have_attribute("data-ref", dest)
     page.goto(url + "#BG/psalms/113/9")
     expect(find(".target")).to_have_id("verse-9")
-    choose_language(page, "English")
+    choose_text(page, "ASV")
     expect(page).to_have_url(url + "#ASV/psalms/115/1")
     page.goto(url + "#BG/psalms/115")
     expect(find("#title")).to_have_text("Псалтир 115")
-    choose_language(page, "English")
+    choose_text(page, "ASV")
     expect(page).to_have_url(url + "#ASV/psalms/116/10")
+    page.goto(url + "#ASV/psalms/90/5-7")
+    expect(find(".target")).to_have_count(3)
+    choose_text(page, "BG")
+    expect(page).to_have_url(url + "#BG/psalms/89/6-7")
+    expect(find(".target")).to_have_count(2)
+    page.goto(url + "#BSB/psalms/116/9-11")
+    expect(find("#title")).to_have_text("Psalms 116")
+    choose_text(page, "BG")
+    expect(page).to_have_url(url + "#BG/psalms/114/9")
+    expect(find("#toast")).to_contain_text("chapter")
     print("Psalm comparisons, verse links, numbering and language switching passed.")
 
 
@@ -195,6 +215,101 @@ def run_recovery(page, url):
     page.click("#bookmarks")
     expect(page.locator(".entry")).to_contain_text("Genesis 1")
     print("Reduced motion and recovery from damaged local data passed.")
+
+
+def top_verse(page):
+    return page.evaluate("""() => {
+      const top = document.querySelector('.tools-wrap').getBoundingClientRect().bottom
+      const row = [...document.querySelectorAll('.verse-row')].find(row => row.getBoundingClientRect().bottom > top)
+      return [document.querySelector('#title').textContent, row.id, Math.round(row.getBoundingClientRect().top - top)]
+    }""")
+
+
+def run_returning(page, url):
+    """The reader comes back to the same verse, and slow or failed loads say so."""
+    page.set_default_timeout(6000)
+    find = page.locator
+    same = lambda a, b: a[:2] == b[:2] and abs(a[2] - b[2]) <= 3
+    def settle():
+        expect(find("#passage .verse").first).to_be_visible()
+        page.wait_for_timeout(450)  # The place is saved 200 ms after the last scroll.
+        return top_verse(page)
+    page.goto(url + "#WEB/luke/15")
+    settle()
+    find("#verse-18").evaluate("row => scrollBy(0, row.getBoundingClientRect().top - 190)")
+    place = settle()
+    assert place[0] == "Luke 15" and place[1] in ("verse-17", "verse-18"), place
+    page.reload()
+    assert same(settle(), place), (top_verse(page), place)
+    page.goto("about:blank")
+    page.goto(url)  # The plain address, on a later visit.
+    assert same(settle(), place), (top_verse(page), place)
+    expect(page).to_have_url(url + "#WEB/luke/15")
+    page.evaluate("location.hash = '#WEB/romans/8'")
+    expect(find("#title")).to_have_text("Romans 8")
+    assert settle()[1] == "verse-1"
+    page.go_back()
+    expect(find("#title")).to_have_text("Luke 15")
+    assert same(settle(), place), (top_verse(page), place)
+
+    page.route("**/data/WEB/ACT.json", lambda route: (time.sleep(1), route.continue_()))
+    page.evaluate("location.hash = '#WEB/acts/2'")
+    expect(find("#title")).to_have_text("Acts 2", timeout=300)
+    expect(find("#passage .loading")).to_have_text("Loading Acts 2…")
+    expect(find("#verse-1")).to_be_visible()
+    expect(find(".loading")).to_have_count(0)
+
+    # A slow request's loading notice must not overwrite a newer passage.
+    page.evaluate("""() => {
+      const request = window.fetch
+      window.fetch = async (...args) => {
+        if (String(args[0]).endsWith('/MAT.json')) await new Promise(resolve => setTimeout(resolve, 750))
+        return request(...args)
+      }
+      location.hash = '#WEB/matthew/1'
+    }""")
+    expect(find("#title")).to_have_text("Matthew 1")
+    page.evaluate("location.hash = '#WEB/acts/2'")
+    expect(find("#title")).to_have_text("Acts 2")
+    page.wait_for_timeout(900)
+    expect(find("#verse-1")).to_be_visible()
+    expect(find(".loading")).to_have_count(0)
+
+    page.route("**/library.js", lambda route: route.abort())
+    page.reload()
+    expect(find("#failed")).to_contain_text("could not load")
+    expect(find("#failed")).to_contain_text("не се зареди")
+    page.unroute("**/library.js")
+    page.click("#failed button")
+    expect(find("#failed")).to_be_hidden()
+    expect(find("#title")).to_have_text("Acts 2")
+    print("Reading place, loading message and failed start passed.")
+
+
+def run_first_visit(page, url):
+    """A new visitor whose browser is Bulgarian and whose device is dark."""
+    page.set_default_timeout(6000)
+    find = page.locator
+    page.goto(url)
+    expect(find("#title")).to_have_text("Битие 1")
+    expect(page).to_have_url(url + "#BG/genesis/1")
+    expect(find("#choose span")).to_have_text("Книги и глави")
+    expect(find("html")).to_have_attribute("data-theme", "dark")
+    page.emulate_media(color_scheme="light")
+    expect(find("html")).to_have_attribute("data-theme", "light")
+    choose_text(page, "WEB")  # Another translation leaves the menus alone.
+    expect(find("#title")).to_have_text("Genesis 1")
+    expect(find("#choose span")).to_have_text("Книги и глави")
+    page.click("#type")
+    page.click("dialog .control.paper")
+    page.click("#close")
+    for theme in ("dark", "paper"):
+        page.click("#theme")
+        expect(find("html")).to_have_attribute("data-theme", theme)
+    choose_menus(page, "en")
+    expect(find("#title")).to_have_text("Genesis 1")
+    expect(find("#choose span")).to_have_text("Books & Chapters")
+    print("Bulgarian first visit, device theme, separate menu language and Sepia passed.")
 
 
 def run(page, url):
@@ -235,6 +350,17 @@ def run(page, url):
     expect(find("[data-step], .chapter-nav")).to_have_count(0)
     word = find('#verse-1 [data-strong="430"]')
     word.hover()
+    page.wait_for_timeout(350)
+    expect(find('#definition')).to_be_hidden()  # Plain text until word meanings are on.
+    expect(find('#passage [role=button]')).to_have_count(0)
+    word.click()
+    expect(find('#dialog-title')).to_have_text('Genesis 1:1 · BSB')
+    click('#close')
+    click('#hebrew')
+    expect(find('#hebrew')).to_have_attribute('aria-pressed', 'true')
+    expect(find('#toast')).to_have_text('Select an underlined word to see its Hebrew meaning.')
+    page.mouse.move(0, 0)
+    word.hover()
     expect(find('#definition')).to_be_visible()
     expect(find('#lemma')).to_have_text('אֱלֹהִים')
     expect(find('#latin')).to_have_text('elohim')
@@ -245,8 +371,14 @@ def run(page, url):
     expect(find('#latin')).to_have_text('bara')
     expect(find('#gloss')).to_contain_text('create')
     assert sum('terms.json' in r for r in requests) == 1
-    click('#hebrew')
+    click('#type')
+    click('dialog .link')
+    expect(find('#panel')).to_contain_text('Tyndale House')
+    find('.hint-option input').uncheck()
+    expect(find('html')).to_have_attribute('data-hints', 'false')
     find('.hint-option input').check()
+    click('#back')
+    expect(find('#dialog-title')).to_have_text('Reading settings')
     click('#close')
     expect(find('html')).to_have_attribute('data-hints', 'true')
     find('#verse-1 .word').first.focus()
@@ -273,6 +405,18 @@ def run(page, url):
     click('#bookmarks')
     expect(find('.entry')).to_contain_text('Genesis 2')
     click('.entry .icon')
+    expect(find('.entry')).to_have_count(0)
+    click('dialog #toast button')  # Undo, above the open panel.
+    expect(find('.entry')).to_contain_text('Genesis 2')
+    click('.entry .icon')
+    click('#close')
+    click('#history')
+    click('dialog #toast button')
+    expect(find('#dialog-title')).to_have_text('Reading history')
+    click('#close')
+    click('#bookmarks')
+    expect(find('.entry')).to_contain_text('Genesis 2')
+    click('.entry .icon')
     click('#close')
     page.goto(url + '#BSB/genesis/50')
     expect(title).to_have_text('Genesis 50')
@@ -285,7 +429,7 @@ def run(page, url):
     page.get_by_text("John", exact=True).click()
     find(".chapters button").nth(2).click()
     expect(title).to_have_text("John 3")
-    expect(find('#hebrew span')).to_have_text('Greek')
+    expect(find('#hebrew b')).to_have_text('α')
     word = find('#verse-16 [data-strong="25"]')
     word.scroll_into_view_if_needed()  # Scrolling closes the definition.
     page.wait_for_timeout(200)
@@ -311,9 +455,10 @@ def run(page, url):
     click("#share")
     expect(find("#panel")).to_contain_text(url + "#BSB/john/3")
     click("#close")
-    choose_language(page, "Български")
+    choose_text(page, "BG")
     expect(title).to_have_text("Иоан 3")
     expect(find("#verse-16")).to_contain_text("Бог")
+    choose_menus(page, "bg")
     click("#choose")
     page.get_by_text("Стар завет", exact=True).click()
     expect(find(".grid button")).to_have_count(50)
@@ -336,7 +481,8 @@ def run(page, url):
     click('#verse-1 [data-strong="1254"]')
     expect(find('#gloss')).to_contain_text('сътворявам')
     page.keyboard.press('Escape')
-    choose_language(page, "English")
+    choose_text(page, "BSB")
+    choose_menus(page, "en")
     expect(title).to_have_text("Genesis 1")
     click("#choose")
     page.get_by_text("Deuterocanon", exact=True).click()
@@ -344,6 +490,9 @@ def run(page, url):
     expect(title).to_have_text("Psalms 151")
     expect(find(".chapter:first-child .verse-row")).to_have_count(7)
     expect(find('#hebrew')).to_be_hidden()
+    click("#type")
+    expect(find("#panel")).to_contain_text("Word meanings are unavailable")
+    click("#close")
     click("#search")
     page.fill("input","John 3:99")
     page.press("input","Enter")
@@ -353,6 +502,43 @@ def run(page, url):
     expect(find(".result").first).to_contain_text("Genesis 1:3", timeout=20000)
     find(".result").first.click()
     expect(find(".target")).to_have_id("verse-3")
+    click("#search")  # The results are still there.
+    expect(find("dialog input")).to_have_value("Let there be light")
+    expect(find(".result").first).to_contain_text("Genesis 1:3")
+    def look(query):
+        page.fill("dialog input", query)
+        page.press("dialog input", "Enter")
+    look("faith hope and love")
+    expect(find(".results .note").first).to_have_text(re.compile(r"^\d+ results?$"))
+    expect(find(".result").first).to_contain_text("1 Corinthians 13:13")
+    look("shepherd psalm want")
+    expect(find(".results .note").first).to_contain_text("Try fewer words")
+    look("ark covenant")
+    expect(find(".result mark").first).to_have_text(re.compile("^(ark|covenant)$"))
+    look("Mahalalel Jared")
+    expect(find(".results .note").first).to_have_text(re.compile(r"^\d+ results?$"))
+    look("...")
+    expect(find(".results .note").first).to_contain_text("No matching verses")
+    for query in ("John 3:18-16", "John 3:16-0", "John 3:16-37", "John 3:16-177"):
+        look(query)
+        expect(find(".results .note").first).to_contain_text("No such passage")
+    assert page.evaluate("""async () => {
+      const { parse } = await import('./library.js')
+      return ['16-0', '18-16', '16-177'].every(range => !parse('#WEB/john/3/' + range))
+    }""")
+    look("John 3:16-18")
+    expect(page).to_have_url(url + "#WEB/john/3/16-18")
+    expect(find(".target")).to_have_count(3)
+    expect(title).to_have_text("John 3")
+    page.goto(url + "#WEB/john/3/16-37")
+    expect(page).to_have_url(url + "#WEB/john/3/16")
+    expect(find(".target")).to_have_count(1)
+    for query, address in [("Jn 3.16", "john/3/16"), ("John 3 16", "john/3/16"), ("Phil 4", "philippians/4")]:
+        click("#search")
+        look(query)
+        expect(page).to_have_url(url + "#WEB/" + address)
+    page.keyboard.press("ArrowRight")
+    expect(title).to_have_text("Colossians 1")
     page.goto(url + "#ASV/psalms/23")
     expect(find('#verse-1 [data-strong="3068"]')).to_have_text('Jehovah')
     find('#verse-2 [data-strong="5095"]').hover()
@@ -382,13 +568,15 @@ def run(page, url):
     click("#history")
     expect(find(".entry").first).to_contain_text("Revelation 22")
     click("#close")
-    for width in [320,360,390,430,620,768,821,1001,1151,1440]:
+    for width in [320,360,390,430,461,620,768,821,1001,1151,1440]:
         page.set_viewport_size({"width":width, "height":820})
         for path in ["#BSB/genesis/1", "#BG+WEB/wisdom-of-solomon/1"]:
             page.goto(url + path)
             expect(title).to_have_text("Genesis 1" if "BSB" in path else "Премъдрост Соломонова 1")
             page.evaluate("document.fonts.ready")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+            if "BSB" in path:
+                assert find("#choose span").evaluate("el => el.scrollWidth <= el.clientWidth"), width
     click("#choose")
     expect(find(".grid button")).to_have_count(50)
     assert not errors, errors
@@ -425,20 +613,21 @@ def run_greek(page, url):
     expect(find(".result mark").first).to_have_text("Λόγος ἦν")
     expect(find(".result span").first).to_have_attribute("lang", "grc")  # Selects a font with every accent.
     click("#close")
-    choose_language(page, "Български")
+    choose_text(page, "BG")
+    choose_menus(page, "bg")
     expect(find("#title")).to_have_text("Иоан 1")
     click('#verse-1 [data-strong="3056"] >> nth=0')
     expect(find("#term-language")).to_have_text("Гръцки")
     expect(find("#gloss")).to_contain_text("слово")
-    choose_language(page, "Ἑλληνική")  # A Bulgarian reader keeps the Bulgarian interface.
+    choose_text(page, "GRK")  # A Bulgarian reader keeps the Bulgarian interface.
     expect(page).to_have_url(url + "#GRK/john/1")
     expect(find("#title")).to_have_text("Иоан 1")
-    expect(find("#language span")).to_have_text("GR")
+    expect(find("#language span")).to_have_text("BG")
     page.reload(wait_until="networkidle")
     expect(find("#title")).to_have_text("Иоан 1")
     click("#compare")
     expect(page).to_have_url(url + "#GRK+BG/john/1")
-    choose_language(page, "English")
+    choose_text(page, "BSB")
     expect(page).to_have_url(url + "#BSB+BG/john/1")
     click("#compare")
     expect(page).to_have_url(url + "#BSB/john/1")
@@ -493,6 +682,7 @@ def run_touch(page, url):
         expect(page.locator('#term-code')).to_have_text(f'Strong’s H{key}')
     page.route('**/data/BSB/EXO.json', lambda route: route.abort(), times=1)
     page.goto(url + '#BSB/genesis/50')
+    choose_menus(page, "en")
     expect(page.locator("#choose span")).to_have_text("Books")
     page.locator('#verse-26').scroll_into_view_if_needed()
     expect(page.locator('#more')).to_contain_text('Try again')
@@ -516,10 +706,13 @@ if __name__ == "__main__":
         try:
             url = f"http://127.0.0.1:{server.server_port}/web_bible/"
             run(fixed_background(browser.new_page()), url)
-            run_greek(fixed_background(browser.new_page()), url)
+            run_greek(fixed_background(browser.new_page(), words="on"), url)
+            run_returning(fixed_background(browser.new_page()), url)
+            run_first_visit(browser.new_page(locale="bg-BG", color_scheme="dark"), url)
             run_psalms(fixed_background(browser.new_page()), url)
             run_recovery(browser.new_page(), url)
-            run_touch(fixed_background(browser.new_page(viewport={"width":390, "height":810}, is_mobile=True, has_touch=True)), url)
+            run_touch(fixed_background(browser.new_page(viewport={"width":390, "height":810}, is_mobile=True, has_touch=True),
+                                       words="on", language="bg"), url)
             run_backgrounds(browser.new_page(), url)
         finally:
             browser.close()

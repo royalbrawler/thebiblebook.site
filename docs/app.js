@@ -1,6 +1,6 @@
 import { init, editions, getBook, hash, parse, label, name, count, isNew,
-         adjacent, findBooks, reference, search, normalize, translated } from './library.js'
-import { annotate, bindWords, closeWord, original } from './hebrew.js'
+         adjacent, findBooks, reference, search, translated } from './library.js'
+import { annotate, bindWords, closeWord, original, updateWords } from './hebrew.js'
 import { createStream, fetchChapter } from './stream.js'
 import { createBackground } from './background.js'
 
@@ -11,7 +11,7 @@ const passage = $('#passage')
 const root = document.documentElement
 const start = { e: 'BSB', b: 0, c: 1 }
 let current = start
-let generation = 0, searchId = 0, toastTimer
+let generation = 0, searchId = 0, toastTimer, placeTimer, found
 let lastEnglish = 'BSB'
 const languageOf = e => ({ BG: 'bg', GRK: 'grc' }[e] || 'en')
 const t = (en, bg) => settings.language === 'bg' ? bg : en
@@ -41,10 +41,13 @@ function button(text, fn, cls = '', graphic) {
   node.onclick = fn
   return node
 }
-function notify(text) {
+function notify(text, undo) {
   clearTimeout(toastTimer)
-  $('#toast').textContent = text
-  toastTimer = setTimeout(() => { $('#toast').textContent = '' }, 3400)
+  const toast = $('#toast')
+  const clear = () => toast.replaceChildren()
+  toast.replaceChildren(text)
+  if (undo) toast.append(button(t('Undo','Отмени'), () => { clear(); undo() }))
+  toastTimer = setTimeout(clear, undo ? 6000 : 3400)
 }
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem('bible.' + key)) ?? fallback }
@@ -54,7 +57,14 @@ function store(key, value) {
   try { localStorage.setItem('bible.' + key, JSON.stringify(value)) }
   catch { notify(t('Browser storage is unavailable.', 'Браузърът не позволява запис.')) }
 }
-const settings = { size: 22, theme: 'light', font: 'serif', language: 'en', background: 'surprise', ...load('settings', {}) }
+// The theme follows the device until the reader chooses one.
+const night = matchMedia('(prefers-color-scheme: dark)')
+const settings = {
+  size: 22, font: 'serif', background: 'surprise', words: 'off',
+  language: navigator.languages.find(code => /^(bg|en)\b/i.test(code))?.toLowerCase().startsWith('bg') ? 'bg' : 'en',
+  ...load('settings', {})
+}
+if (!['bg', 'en'].includes(settings.language)) settings.language = 'en'
 function savedList(key) {
   const items = load(key, [])
   if (!Array.isArray(items)) return []
@@ -70,10 +80,15 @@ function openPanel(title, back) {
   $('#back').hidden = !back
   $('#back').onclick = back || null
   dialog.className = ''
-  if (!dialog.open) dialog.showModal()
+  if (dialog.open) $('#dialog-title').focus()  // The control that was just used is gone.
+  else {
+    dialog.append($('#toast'))  // Everything outside an open dialog is blurred and inactive.
+    dialog.showModal()
+  }
   panel.scrollTop = 0
 }
 $('#close').onclick = () => dialog.close()
+dialog.addEventListener('close', () => { if (!dialog.open) document.body.append($('#toast')) })
 dialog.addEventListener('click', event => {
   if (event.target === dialog) {
     const r = dialog.getBoundingClientRect()
@@ -82,22 +97,32 @@ dialog.addEventListener('click', event => {
 })
 
 function applySettings() {
-  root.dataset.theme = settings.theme
+  root.dataset.theme = settings.theme || (night.matches ? 'dark' : 'light')
   root.dataset.font = settings.font
-  root.dataset.hints = settings.hints ?? matchMedia('(hover: none)').matches
+  root.dataset.hints = settings.hints ?? true
+  root.dataset.words = settings.words
+  $('#hebrew').setAttribute('aria-pressed', settings.words === 'on')
+  updateWords(passage)
   root.style.setProperty('--reading-size', settings.size + 'px')
-  const dark = settings.theme === 'dark'
+  const dark = root.dataset.theme === 'dark'
   describe($('#theme'), dark ? t('Light mode','Светъл режим') : t('Dark mode','Тъмен режим'))
     .replaceChildren(icon(dark ? 'sun' : 'moon'))
 }
-function wordTitle() {
-  return original(current) === 'greek' ? t('Greek meanings', 'Значения на гръцки') : t('Hebrew meanings', 'Значения на иврит')
+function toggleWords() {
+  const on = settings.words !== 'on'
+  changeSetting('words', on ? 'on' : 'off')
+  if (!on) return
+  if (stream.currentSection()?.dataset.studyError) show(current, true)
+  const greek = original(current) === 'greek'
+  const every = current.e === 'GRK' || root.dataset.hints !== 'true'  // Nothing is underlined.
+  notify(t(`Select ${every ? 'a' : 'an underlined'} word to see its ${greek ? 'Greek' : 'Hebrew'} meaning.`,
+    `Изберете ${every ? '' : 'подчертана '}дума, за да видите значението ѝ на ${greek ? 'гръцки' : 'иврит'}.`))
 }
 function wordPanel() {
   const greek = original(current) === 'greek'
-  openPanel(wordTitle())
-  const instructions = t(`Hover over a linked word or tap it to see its ${greek ? 'Greek' : 'Hebrew'} dictionary form, transliteration and possible meanings. Select the verse number for bookmarks and sharing.`,
-    `Задръжте показалеца върху свързана дума или я докоснете, за да видите речниковата ѝ форма на ${greek ? 'гръцки' : 'иврит'}, транслитерацията и възможните значения. За отметки и споделяне изберете номера на стиха.`)
+  openPanel(t('Word meanings','Значения на думите'), settingsPanel)
+  const instructions = t(`Switch on word meanings, then hover over a linked word or tap it to see its ${greek ? 'Greek' : 'Hebrew'} dictionary form, transliteration and possible meanings. Select the verse number for bookmarks and sharing.`,
+    `Включете значенията, после задръжте показалеца върху свързана дума или я докоснете, за да видите речниковата ѝ форма на ${greek ? 'гръцки' : 'иврит'}, транслитерацията и възможните значения. За отметки и споделяне изберете номера на стиха.`)
   const detail = t('Meanings vary by context. Word links use the Berean translation tables. Matching in other translations is automatic and covers selected words.',
     'Значението зависи от контекста. Връзките се основават на таблиците на Berean. В другите преводи са свързани автоматично само избрани думи. Някои значения са на английски.') +
     (greek ? '' : t(' Aramaic passages are unmarked.', ' Арамейските пасажи са без връзки.'))
@@ -134,10 +159,24 @@ function wordPanel() {
   }
 }
 function changeSetting(key, value) {
+  if (key === 'theme' && value === 'dark' && root.dataset.theme !== 'dark') settings.day = root.dataset.theme
   settings[key] = value
   store('settings', settings)
   applySettings()
   if (key === 'background') background.use(value)
+}
+function options(key, title, labels, changed) {
+  const group = el('div', 'options')
+  for (const [k, label] of Object.entries(labels)) {
+    const option = button(label, () => {
+      changeSetting(key, k)
+      for (const item of group.children) item.setAttribute('aria-pressed', item === option)
+      changed?.()
+    }, 'control ' + k)
+    option.setAttribute('aria-pressed', k === (settings[key] ?? root.dataset[key]))
+    group.append(option)
+  }
+  panel.append(el('h3', '', title), group)
 }
 function settingsPanel() {
   openPanel(t('Reading settings', 'Настройки за четене'))
@@ -154,20 +193,15 @@ function settingsPanel() {
   adjust(0)
   row.append(el('span', '', t('Text size','Размер на текста')), less, value, more)
   panel.append(row)
-  function options(key, title, labels) {
-    const group = el('div', 'options')
-    for (const [k, label] of Object.entries(labels)) {
-      const option = button(label, () => {
-        changeSetting(key, k)
-        for (const item of group.children) item.setAttribute('aria-pressed', item === option)
-      }, 'control ' + k)
-      option.setAttribute('aria-pressed', k === settings[key])
-      group.append(option)
-    }
-    panel.append(el('h3', '', title), group)
-  }
   options('font', t('Typeface','Шрифт'), { serif: t('Serif','Серифен'), sans: t('Sans serif','Безсерифен') })
   options('theme', t('Theme','Тема'), { light: t('Light','Светла'), paper: t('Sepia','Сепия'), dark: t('Dark','Тъмна') })
+  options('words', t('Word meanings','Значения на думите'), { off: t('Off','Изключени'), on: t('On','Включени') })
+  if ($('#hebrew').hidden) {
+    panel.append(el('p', 'note', t('Word meanings are unavailable for this chapter.',
+      'За тази глава няма свързани думи.')))
+  } else {
+    panel.append(button(t('How it works and sources','Как работи и източници'), wordPanel, 'link'))
+  }
   options('background', t('Background','Фон'), {
     surprise: t('Surprise me','Изненадай ме'), lamp: t('Valley','Долина'), roots: t('Original words','Думи от оригинала'),
     terrain: t('Mountains','Планини'), still: t('Still picture','Неподвижна картина')
@@ -176,12 +210,6 @@ function settingsPanel() {
 }
 
 function localize() {
-  // The interface follows the translation. Greek keeps the reader's own language.
-  const language = languageOf(current.e)
-  if (language !== 'grc' && language !== settings.language) {
-    settings.language = language
-    store('settings', settings)
-  }
   root.lang = settings.language
   $('.brand').lastChild.textContent = t('Holy Bible', 'Библия')
   $('.brand').setAttribute('aria-label', t('Holy Bible home','Библия · начало'))
@@ -189,36 +217,41 @@ function localize() {
   $('nav').setAttribute('aria-label', t('Library', 'Библиотека'))
   for (const [id, text] of [
     ['read', t('Read', 'Четене')], ['bookmarks', t('Bookmarks', 'Отметки')], ['history', t('History', 'История')],
-    ['search', t('Search the Bible', 'Търсене в Библията')], ['compare', t('Compare', 'Сравни')]
+    ['search', t('Search the Bible', 'Търсене в Библията')], ['compare', t('Compare', 'Сравни')],
+    ['hebrew', t('Word meanings', 'Значения')]
   ]) {
     $('#' + id + ' span').textContent = text
     $('#' + id).setAttribute('aria-label', text)
   }
-  $('#language span').textContent = { bg: 'BG', grc: 'GR' }[language] || 'EN'
-  describe($('#language'), t('Language', 'Език'))
+  const code = settings.language.toUpperCase()
+  $('#language span').textContent = code
+  describe($('#language'), code + ', ' + t('Language', 'Език'))
   describe($('#type'), t('Reading settings', 'Настройки за четене'))
-  describe($('#back'), t('Back to books', 'Назад към книгите'))
+  describe($('#back'), t('Back', 'Назад'))
   describe($('#close'), t('Close', 'Затвори'))
   describe($('#share'), t('Share chapter', 'Сподели глава'))
   applySettings()
 }
 
+// The Greek edition names its books in the interface's language.
+const titleLanguage = e => e === 'GRK' ? settings.language : languageOf(e)
 function updateTools() {
   const { e, b, alt } = current
   document.body.classList.toggle('parallel', !!alt)
   $('#testament').textContent = isNew(b) ? t('New Testament','Нов завет') : t('Old Testament','Стар завет')
   const title = label({ ...current, v: 0 })
   $('#title').textContent = title
+  $('#title').lang = titleLanguage(e)
   $('#title').className = title.length > 18 ? 'long' : title.length > 11 ? 'medium' : ''
   document.title = label(current) + ' · ' + e + ' — ' + t('Holy Bible', 'Библия')
   describe($('#choose'),t('Books & Chapters','Книги и глави') + ' · ' + title)
   updateChooserLabel()
   $('#edition span').textContent = e
-  describe($('#edition'), editions[e].name)
+  describe($('#edition'), e + ', ' + editions[e].name)
   const comparisons = available().filter(key => key !== e)
   $('#compare').disabled = !comparisons.length && !alt
   describe($('#compare'), $('#compare').disabled ? t('Only available in this edition','Само в този превод') :
-    alt ? t('Close comparison','Край на сравнението') : t('Compare translations','Сравни преводи'))
+    t('Compare translations','Сравни преводи'))
   $('#compare').setAttribute('aria-pressed', !!alt)
   $('#columns').hidden = !alt
   $('#columns').replaceChildren()
@@ -240,14 +273,12 @@ function updateTools() {
   $('#hebrew').hidden = !original(current) || !!stream.currentSection()?.dataset.noLinks
   $('#hebrew b').textContent = greek ? 'α' : 'א'
   $('#hebrew b').lang = greek ? 'grc' : 'he'
-  $('#hebrew span').textContent = greek ? t('Greek', 'Гръцки') : t('Hebrew', 'Иврит')
-  describe($('#hebrew'), wordTitle())
   updateBookmarks()
   background.update(current)
 }
 function updateChooserLabel() {
   const stuck = $('.hero').getBoundingClientRect().bottom <= Math.max(0, $('.masthead').getBoundingClientRect().bottom)
-  const normal = window.innerWidth <= 460 ? t('Books','Книги') : t('Books & Chapters','Книги и глави')
+  const normal = window.innerWidth <= 500 ? t('Books','Книги') : t('Books & Chapters','Книги и глави')
   const text = stuck ? label({ ...current, v: 0 }) : normal
   if ($('#choose span').textContent !== text) $('#choose span').textContent = text
 }
@@ -260,6 +291,7 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
   if (!first) {
     const title = el('h2','chapter-break')
     title.append(el('span','',reference))
+    title.lang = titleLanguage(e)
     fragment.append(title)
   }
   if (alt && !secondary) {
@@ -290,6 +322,7 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
     if (v) {
       row.id = first ? 'verse-' + v : 'verse-' + b + '-' + c + '-' + v
       row.dataset.v = v
+      if (chapterRef.v && v >= chapterRef.v && v <= (chapterRef.to ?? chapterRef.v)) row.classList.add('target')
     }
     for (const [chapter, key, ch, verse] of [[primary, e, c, v], [parallel, alt, otherC, otherV]]) {
       if (!chapter) continue
@@ -305,7 +338,7 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
         number.dataset.edition = key
         p.append(number, el('span','copy',text))
         p.onclick = event => {
-          if (event.target.closest('button,.word') || !window.getSelection().isCollapsed) return
+          if (event.target.closest('button,[role=button]') || !window.getSelection().isCollapsed) return
           versePanel(ref, text)
         }
       } else if (verse) {
@@ -320,7 +353,6 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
   }
   notes('outro')
   section.replaceChildren(fragment)
-  if (chapterRef.v) section.querySelector('[data-v="' + chapterRef.v + '"]')?.classList.add('target')
   if (original(chapterRef)) {
     annotate(section, chapterRef).then(() => {
       if (!section.isConnected || !section.children.length || section.dataset.studyError) return
@@ -330,6 +362,22 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
   }
 }
 
+// The first verse on screen and its distance from the toolbar.
+function topVerse() {
+  if (!window.scrollY) return
+  const top = $('.tools-wrap').getBoundingClientRect().bottom
+  const row = [...(stream.currentSection()?.querySelectorAll('.verse-row[data-v]') || [])]
+    .find(row => row.getBoundingClientRect().bottom > top)
+  return row && { v: +row.dataset.v, offset: row.getBoundingClientRect().top - top }
+}
+// Back and reload read the history entry. The next visit reads the browser's storage.
+function savePlace() {
+  clearTimeout(placeTimer)
+  if (!stream.currentSection()) return
+  const at = topVerse()
+  history.replaceState(at || null, '')
+  try { localStorage.setItem('bible.place', JSON.stringify({ hash: hash(current), at })) } catch { /* Not essential. */ }
+}
 function remember(ref) {
   const here = hash(ref)
   recent = [here, ...recent.filter(item => item !== here)].slice(0, 40)
@@ -351,55 +399,62 @@ function errorPanel(target, retry) {
   target.replaceChildren(el('p', 'note', t('Could not load the text. Check your connection.', 'Текстът не се зареди. Проверете връзката си.')),
     button(t('Try again','Опитайте отново'), retry, 'control'))
 }
-async function show(ref, keepPlace = false) {
+async function show(ref, keepPlace = false, place) {
   const id = ++generation
   const { e } = ref
-  const top = $('.tools-wrap').getBoundingClientRect().bottom
-  const anchorRef = current
-  const anchor = keepPlace && window.scrollY > 0 &&
-    [...(stream.currentSection()?.querySelectorAll('.verse-row[data-v]') || [])].find(row => row.getBoundingClientRect().bottom > top)
-  const offset = anchor && anchor.getBoundingClientRect().top - top
+  const before = current, at = keepPlace && topVerse()
+  const reading = passage.contains(document.activeElement)
+  clearTimeout(placeTimer)
   closeWord()
   stream.stop()
   dialog.close()
-  passage.setAttribute('aria-busy','true')
+  current = ref
+  updateTools()
+  const slow = setTimeout(() => {
+    if (generation !== id) return
+    const note = el('p','note loading', t('Loading ','Зарежда се ') + label({ ...ref, v:0 }) + '…')
+    note.setAttribute('role','status')
+    passage.replaceChildren(note)
+  }, 300)
   try {
-    const page = await fetchChapter(ref)
+    const page = await fetchChapter(ref).finally(() => clearTimeout(slow))
     if (generation !== id) return
     const missing = ref.v && !page.primary.verses[ref.v - 1]
-    if (missing) {
-      ref = page.ref = { ...ref, v: 0 }
+    const missingEnd = ref.to && !page.primary.verses[ref.to - 1]
+    if (missing || missingEnd) {
+      ref = page.ref = { ...ref, v: missing ? 0 : ref.v, to: undefined }
       history.replaceState(null, '', hash(ref))
     }
     current = ref
     if (e !== 'BG' && e !== 'GRK') lastEnglish = e
-    localize()
     stream.start(page)
     updateTools()
     remember(ref)
-    if (missing) notify(t('Verse unavailable in this chapter.', 'Няма такъв стих в тази глава.'))
+    if (missing || missingEnd) notify(t('Verse unavailable in this chapter.', 'Няма такъв стих в тази глава.'))
     const target = ref.v && $('#verse-' + ref.v)
-    const position = anchor && translated({ ...anchorRef, v: +anchor.dataset.v }, e)
-    const restored = position && position.c === ref.c && $('#verse-' + position.v)
-    if (restored) {
-      const y = restored.getBoundingClientRect().top
-      window.scrollBy(0, y - $('.tools-wrap').getBoundingClientRect().bottom - offset)
+    if (at) {
+      const { c, v } = translated({ ...before, v: at.v }, e)
+      place = c === ref.c ? { v, offset: at.offset } : undefined
+    }
+    const row = Number.isInteger(place?.v) && Number.isFinite(place.offset) && $('#verse-' + place.v)
+    if (row) {
+      // Twice, because the toolbar moves until it sticks.
+      for (let i = 0; i < 2; i++) {
+        window.scrollBy(0, row.getBoundingClientRect().top - $('.tools-wrap').getBoundingClientRect().bottom - place.offset)
+      }
     } else if (target) {
       target.scrollIntoView({ block: 'center' })
     } else {
       window.scrollTo(0, 0)
     }
+    if (reading) passage.focus({ preventScroll: true })
     updateChooserLabel()
+    savePlace()
   } catch (error) {
     if (id !== generation) return
     console.error(error)
-    current = ref
-    localize()
-    updateTools()
-    errorPanel(passage, () => show(ref))
+    errorPanel(passage, () => show(ref, false, place))
     window.scrollTo(0, 0)
-  } finally {
-    if (id === generation) passage.removeAttribute('aria-busy')
   }
 }
 function go(ref, keepPlace = false) {
@@ -408,17 +463,26 @@ function go(ref, keepPlace = false) {
     ref = { ...ref, alt: undefined }
     notify(t('Comparison unavailable for this chapter.', 'Няма паралелен текст за тази глава.'))
   }
+  savePlace()
   if (hash(ref) !== location.hash) history.pushState(null, '', hash(ref))
   show(ref, keepPlace)
 }
 const home = e => ({ e, b: editions[e].books[0].b, c: 1 })
 function route() {
   const ref = parse(location.hash)
-  if (!ref && location.hash) notify(t('Unknown passage. Showing Genesis 1.', 'Невалиден адрес.'))
-  const saved = parse(recent[0])
-  const first = home(saved?.e === 'BG' ? 'BG' : start.e)
-  if (!ref) history.replaceState(null, '', hash(first))
-  show(ref || first)
+  if (ref) return show(ref, false, history.state)
+  const last = load('place'), recently = parse(recent[0])
+  const first = home((recently ? recently.e === 'BG' : settings.language === 'bg') ? 'BG' : start.e)
+  if (location.hash) {
+    notify(t('Unknown passage. Showing ', 'Непознат откъс. Показано е ') + label(first) + '.')
+    history.replaceState(null, '', hash(first))
+    return show(first)
+  }
+  // The plain address continues where the reader stopped.
+  const saved = parse(last?.hash)
+  const next = saved || recently || first
+  history.replaceState(null, '', hash(next))
+  show(next, false, saved && last.at)
 }
 
 // Book, chapter and translation selection
@@ -453,13 +517,14 @@ function bookPanel() {
     }
     if (!term && tab === 2) {
       grid.append(button('Psalm 151', () => go({ e:'WEB', b:18, c:151 })))
-      grid.prepend(el('p','note','The World English Bible includes these additional texts, many of which are read in Orthodox churches.'))
+      grid.prepend(el('p','note',t('The World English Bible includes these additional texts, many of which are read in Orthodox churches.',
+        'World English Bible включва и тези допълнителни текстове. Много от тях се четат в православните църкви.')))
     }
     if (!grid.children.length) grid.append(el('p','note', t('No books found.', 'Няма намерени книги.')))
     panel.scrollTop = 0
   }
   const labels = e === 'GRK' ? [] : [t('Old Testament','Стар завет'), t('New Testament','Нов завет')]
-  if (e !== 'BG' && e !== 'GRK') labels.push('Deuterocanon')
+  if (e !== 'BG' && e !== 'GRK') labels.push(t('Deuterocanon','Второканонични'))
   labels.forEach((text, i) => tabs.append(button(text, () => {
     input.value = ''
     tab = i
@@ -495,7 +560,12 @@ function switchTo(e) {
     notify(t('This chapter is unavailable. Opened ', 'Тази глава липсва. Отворена е ') + label(first) + '.')
     return
   }
-  go({ ...translated(current, e), alt: alt === e ? current.e : alt }, true)
+  const next = translated(current, e)
+  if (current.to && translated({ ...current, v: current.to, to: undefined }, e).c !== next.c) {
+    notify(t('This range spans two Psalms. Only the first chapter is highlighted.',
+      'Откъсът обхваща два псалма. Откроена е само частта в първата глава.'))
+  }
+  go({ ...next, alt: alt === e ? current.e : alt }, true)
 }
 function translationRow(key, title, detail, selected, fn) {
   const row = button('', fn, 'translation')
@@ -509,17 +579,19 @@ const opensAt = key => t('Opens at ', 'Отваря ') + label(home(key))
 const english = () => count(lastEnglish, current.b) >= current.c ? lastEnglish : 'WEB'
 function languagePanel() {
   openPanel(t('Language', 'Език'))
-  for (const [key, code, title, detail] of [
-    [english(), 'EN', 'English', editions[english()].name],
-    ['BG', 'BG', 'Български', t('Bulgarian Orthodox Bible', 'Българска православна Библия')],
-    ['GRK', 'GR', 'Ἑλληνική', t('Ancient Greek · New Testament', 'Старогръцки · Нов завет')]
-  ]) {
-    panel.append(translationRow(code, title, available().includes(key) ? detail : detail + ' · ' + opensAt(key),
-      languageOf(key) === languageOf(current.e), () => languageOf(key) === languageOf(current.e) ? dialog.close() : switchTo(key)))
-  }
+  options('language', t('Menus and buttons','Менюта и бутони'), { en: 'English', bg: 'Български' }, () => {
+    localize()
+    show(current, true)
+    languagePanel()
+  })
+  panel.append(el('h3', '', t('Bible text','Библейски текст')))
+  editionRows()
 }
 function editionPanel(secondary = false) {
   openPanel(secondary ? t('Compare with', 'Сравни с') : t('Bible translation','Превод на Библията'))
+  editionRows(secondary)
+}
+function editionRows(secondary = false) {
   const descriptions = {
     BSB: t('Modern English · 66 books', 'Съвременен английски · 66 книги'),
     WEB: t('English · Includes the Deuterocanon', 'Английски · С второканонични книги'),
@@ -552,14 +624,26 @@ function updateBookmarks() {
 }
 function toggleBookmark(ref, text) {
   const index = bookmarks.findIndex(item => item.hash === hash(ref))
-  if (index >= 0) bookmarks.splice(index, 1)
-  else bookmarks.unshift({ hash:hash(ref), text })
-  notify(index >= 0 ? t('Bookmark removed','Отметката е премахната') : t('Bookmark saved','Отметката е запазена'))
-  store('bookmarks', bookmarks)
-  updateBookmarks()
+  const keep = () => {
+    store('bookmarks', bookmarks)
+    updateBookmarks()
+  }
+  if (index >= 0) {
+    const [removed] = bookmarks.splice(index, 1)
+    notify(t('Bookmark removed','Отметката е премахната'), () => {
+      bookmarks.splice(index, 0, removed)
+      keep()
+      if (dialog.open && dialog.classList.contains('bookmarks')) libraryPanel(true)
+    })
+  } else {
+    bookmarks.unshift({ hash:hash(ref), text })
+    notify(t('Bookmark saved','Отметката е запазена'))
+  }
+  keep()
 }
 function libraryPanel(isSaved) {
   openPanel(isSaved ? t('Bookmarks', 'Отметки') : t('Reading history','История на четенето'))
+  if (isSaved) dialog.classList.add('bookmarks')
   const list = isSaved ? bookmarks : recent.map(hash => ({ hash }))
   for (const item of list) {
     const ref = parse(item.hash)
@@ -576,8 +660,10 @@ function libraryPanel(isSaved) {
     if (isSaved) {
       row.append(describe(button('', () => {
         toggleBookmark(ref)
+        const next = row.nextElementSibling?.querySelector('button') || $('#dialog-title')
         row.remove()
-        if (!bookmarks.length) libraryPanel(true)
+        if (bookmarks.length) next.focus()
+        else libraryPanel(true)
       },'icon','close'), t('Remove bookmark','Премахни отметката')))
     }
     panel.append(row)
@@ -617,7 +703,7 @@ function versePanel(ref, text) {
     quote.lang = languageOf(ref.e)
     panel.append(quote)
     const action = saved(ref) ? t('Remove bookmark','Премахни отметката') : t('Bookmark verse','Запази стиха')
-    panel.append(button(action, () => { toggleBookmark(ref, text); dialog.close() }, 'action','bookmark'))
+    panel.append(button(action, () => { dialog.close(); toggleBookmark(ref, text) }, 'action','bookmark'))
     panel.append(button(t('Copy verse','Копирай стиха'), () => copy(text + '\n— ' + label(ref) + ' (' + ref.e + ')'), 'action','copy'))
   } else panel.append(el('p','note',url))
   panel.append(button(t('Copy link','Копирай връзка'), () => copy(url), 'action','link'))
@@ -630,6 +716,16 @@ function versePanel(ref, text) {
 function searchPanel() {
   const { e } = current
   openPanel(t('Search the Bible', 'Търсене в Библията') + ' · ' + e)
+  const key = e + settings.language
+  if (found?.key === key) {  // Return to the results after opening one of them.
+    panel.append(...found.nodes)
+    panel.scrollTop = found.top
+    if (matchMedia('(hover: hover)').matches) {  // On a phone the keyboard would cover them.
+      found.input.focus({ preventScroll: true })
+      found.input.select()
+    }
+    return
+  }
   const form = el('form','search-form')
   const { input, field } = inputField(t('Passage or phrase', 'Препратка или израз'))
   const submit = button(t('Search','Търси'), null, 'control primary')
@@ -651,6 +747,7 @@ function searchPanel() {
   examples()
   input.oninput = () => {
     searchId++
+    found = undefined
     results.replaceChildren()
     if (!input.value.trim()) examples()
   }
@@ -659,6 +756,7 @@ function searchPanel() {
     const query = input.value.trim().normalize('NFC')
     if (!query) return examples()
     const id = ++searchId
+    found = undefined
     const inactive = () => searchId !== id || !dialog.open || !form.isConnected
     const status = el('p','note')
     status.setAttribute('role','status')
@@ -666,26 +764,37 @@ function searchPanel() {
     const ref = reference(query, e)
     try {
       if (ref) {
-        if (ref.invalid || (ref.v && !(await getBook(e,ref.b))[ref.c-1].verses[ref.v-1])) {
+        const verses = !ref.invalid && ref.v && (await getBook(e,ref.b))[ref.c-1].verses
+        if (ref.invalid || (ref.v && !verses[ref.v-1]) || (ref.to && !verses[ref.to-1])) {
           status.textContent = t('No such passage in this translation.', 'Няма такъв откъс в този превод.')
-        } else if (!inactive()) go({ e, b:ref.b, c:ref.c, v:ref.v, alt:current.alt })
+        } else if (!inactive()) go({ e, b:ref.b, c:ref.c, v:ref.v, to:ref.to, alt:current.alt })
         return
       }
       const progress = n => { if (!inactive()) status.textContent = t('Searching… ', 'Търсене… ') + n + ' / ' + editions[e].books.length }
       progress(0)
       const hits = await search(query, e, progress, inactive)
       if (inactive()) return
-      status.textContent = hits.length ? hits.length + t(' results',' резултата') : t('No matching verses.','Няма съвпадения.')
+      const one = hits.length === 1
+      status.textContent = hits.length ? hits.length + t(one ? ' result' : ' results', one ? ' резултат' : ' резултата') :
+        t('No matching verses. Try fewer words.','Няма съвпадения. Опитайте с по-малко думи.')
+      found = { key, input, nodes: [form, results], top: 0 }
       let shown = 0
       const more = button(t('Show more','Още резултати'), displayMore,'control')
       function displayMore() {
         more.remove()
         for (const hit of hits.slice(shown, shown + 30)) {
-          const row = button('', () => go({ e, b:hit.b, c:hit.c, v:hit.v, alt:current.alt }), 'result')
-          const pos = normalize(hit.text).indexOf(normalize(query))
+          const row = button('', () => {
+            found.top = panel.scrollTop
+            go({ e, b:hit.b, c:hit.c, v:hit.v, alt:current.alt })
+          }, 'result')
           const span = el('span')
           span.lang = languageOf(e)
-          span.append(hit.text.slice(0, pos), el('mark','',hit.text.slice(pos, pos + query.length)), hit.text.slice(pos + query.length))
+          let from = 0
+          for (const [start, end] of hit.marks) {
+            span.append(hit.text.slice(from, start), el('mark','',hit.text.slice(start, end)))
+            from = end
+          }
+          span.append(hit.text.slice(from))
           row.append(el('strong','',label(hit)), span)
           results.append(row)
         }
@@ -699,7 +808,7 @@ function searchPanel() {
 
 function bind() {
   bindWords(passage)
-  $('#hebrew').onclick = wordPanel
+  $('#hebrew').onclick = toggleWords
   $('#read').onclick = bookPanel
   $('.brand').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -714,7 +823,7 @@ function bind() {
   $('#bookmarks').onclick = () => libraryPanel(true)
   $('#history').onclick = () => libraryPanel(false)
   $('#type').onclick = settingsPanel
-  $('#theme').onclick = () => changeSetting('theme', settings.theme === 'dark' ? 'light' : 'dark')
+  $('#theme').onclick = () => changeSetting('theme', root.dataset.theme === 'dark' ? settings.day || 'light' : 'dark')
   $('#language').onclick = languagePanel
   $('#compare').onclick = () => {
     // Beside the Greek, show the reader's own language.
@@ -736,10 +845,16 @@ function bind() {
   history.scrollRestoration = 'manual'
   window.addEventListener('hashchange', route)
   window.addEventListener('resize', updateChooserLabel)
-  window.addEventListener('scroll', updateChooserLabel, { passive:true })
+  window.addEventListener('scroll', () => {
+    updateChooserLabel()
+    clearTimeout(placeTimer)
+    placeTimer = setTimeout(savePlace, 200)
+  }, { passive:true })
+  window.addEventListener('pagehide', savePlace)
+  night.addEventListener('change', applySettings)
 }
 
-applySettings()
+localize()
 background.use(root.dataset.bg || 'still')
 try {
   await init()

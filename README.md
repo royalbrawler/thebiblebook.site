@@ -1,6 +1,6 @@
 # Holy Bible · Библия
 
-[Read the Bible](https://thebiblebook.site/) in English, Bulgarian or New Testament Greek. Chapters load as you scroll. Hover over or tap linked words for Hebrew and Greek meanings. Bookmarks and history stay in your browser.
+[Read the Bible](https://thebiblebook.site/) in English, Bulgarian or New Testament Greek. Chapters load as you scroll, and the site returns to the verse where you stopped. Switch on word meanings to see the Hebrew or Greek behind linked words. Bookmarks, history and your place stay in your browser.
 
 ## Editions
 
@@ -12,7 +12,7 @@
 
 ## Run locally
 
-GitHub Pages publishes `main` → `/docs` (32.5 MB). Books load on demand. No build or API key is needed.
+GitHub Pages publishes `main` → `/docs` (32.6 MB). Books load on demand. No build or API key is needed.
 
 ```sh
 python -m http.server 4173 --bind 127.0.0.1 --directory docs

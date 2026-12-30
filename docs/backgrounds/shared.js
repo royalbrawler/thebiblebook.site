@@ -39,7 +39,12 @@ export function loop(node, draw, signal) {
     if (slow > 60) frozen = now / 1000
     before = now
     draw(now / 1000, Math.min(.05, gap / 1000))
-    next()
+    if (document.querySelector('dialog').open) {  // An open panel covers it.
+      before = undefined
+      timer = setTimeout(next, 500)
+    } else {
+      next()
+    }
   }
   function stop() {
     cancelAnimationFrame(frame)

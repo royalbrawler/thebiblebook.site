@@ -3,6 +3,8 @@ import { books, parse } from './library.js'
 const lookup = new Map()
 const tip = document.querySelector('#definition')
 let active, pinned, timer
+const root = document.documentElement
+const on = () => root.dataset.words === 'on'
 
 export function data(path) {
   if (!lookup.has(path)) {
@@ -29,16 +31,13 @@ function markWords(container, indexes) {
   if (!indexes?.length) return
   const text = container.textContent
   const fragment = document.createDocumentFragment()
-  let from = 0, i = 0, first = true
+  let from = 0, i = 0
   for (const match of text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)) {
     const key = indexes[i++]
     if (!key) continue
     const span = document.createElement('span')
     span.dataset.strong = key
     span.className = 'word'
-    span.setAttribute('role','button')
-    span.tabIndex = first ? 0 : -1
-    first = false
     span.textContent = match[0]
     fragment.append(text.slice(from, match.index), span)
     from = match.index + match[0].length
@@ -47,9 +46,26 @@ function markWords(container, indexes) {
   container.replaceChildren(fragment)
 }
 
+// Linked words are ordinary text until the reader switches word meanings on.
+export function updateWords(container) {
+  if (!on()) closeWord()
+  for (const verse of container.querySelectorAll('.copy')) {
+    verse.querySelectorAll('.word').forEach((word, i) => {
+      if (on()) {
+        word.setAttribute('role','button')
+        word.tabIndex = i ? -1 : 0
+      } else {
+        word.removeAttribute('role')
+        word.removeAttribute('tabindex')
+      }
+    })
+  }
+}
+
 export async function annotate(section, ref) {
   const language = original(ref)
   if (!language) return
+  delete section.dataset.studyError
   section.dataset.original = language
   for (const e of [ref.e, ref.alt].filter(Boolean)) {
     const nodes = section.querySelectorAll('.verse[data-edition="' + e + '"] .copy')
@@ -66,6 +82,7 @@ export async function annotate(section, ref) {
       section.dataset.studyError = 'true'
     }
   }
+  updateWords(section)
 }
 
 export function closeWord() {
@@ -94,8 +111,7 @@ async function showWord(word, pin) {
   active = word
   if (pin) pinned = word
   word.classList.add('inspecting')
-  const { lang } = word.closest('.verse')
-  const bg = (lang === 'grc' ? document.documentElement.lang : lang) === 'bg'
+  const bg = root.lang === 'bg'
   const language = word.closest('.chapter').dataset.original, greek = language === 'greek'
   let entry
   try { entry = (await data(language + '/terms'))[word.dataset.strong] } catch { /* allow retry */ }
@@ -127,7 +143,7 @@ async function showWord(word, pin) {
 
 export function bindWords(passage) {
   passage.addEventListener('pointerover', event => {
-    if (event.pointerType === 'touch' || pinned) return
+    if (!on() || event.pointerType === 'touch' || pinned) return
     const word = event.target.closest('.word')
     if (!word) return
     clearTimeout(timer)
@@ -146,7 +162,7 @@ export function bindWords(passage) {
   })
   passage.addEventListener('click', event => {
     const word = event.target.closest('.word')
-    if (!word || !window.getSelection().isCollapsed) return
+    if (!word || !on() || !window.getSelection().isCollapsed) return
     if (word === pinned) closeWord()
     else showWord(word, true)
   })

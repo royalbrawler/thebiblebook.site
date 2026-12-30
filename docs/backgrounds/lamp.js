@@ -109,7 +109,7 @@ export function create({ hero, signal }) {
   const at = Object.fromEntries(['res', 'm', 'gust', 't', 'night'].map(key => [key, gl.getUniformLocation(program, key)]))
 
   const art = new Image()
-  art.src = 'assets/valley.webp'
+  art.src = matchMedia('(max-width: 820px)').matches ? 'assets/valley-small.webp' : 'assets/valley.webp'
   art.decode().then(() => {
     if (signal.aborted) return
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())

@@ -26,7 +26,8 @@ export function create({ hero, t, travel, signal }) {
     colors = {
       paper: rgb(css('--paper')), ink: rgb(css('--green')), gold: rgb(night ? '#dfb879' : '#b98a3c'),
       far: rgb(night ? '#4b625c' : '#7f9c99'), back: rgb(night ? '#1c2a29' : '#c4d5d2'), skyTop: rgb(night ? '#0f1715' : '#fbe6bd'), mist: rgb(night ? '#151d1a' : '#fbf6e8'),
-      near: rgb(night ? '#2c4034' : '#a3b588'), field: rgb(night ? '#4d4322' : '#e6c274'), disc: rgb(night ? '#e9e2c9' : '#f0c56a')
+      near: rgb(night ? '#2c4034' : '#a3b588'), field: rgb(night ? '#4d4322' : '#e6c274'), disc: rgb(night ? '#e9e2c9' : '#f0c56a'),
+      shine: night ? .2 : .95  // The title can cross the disc.
     }
   }
   palette()
@@ -83,7 +84,7 @@ export function create({ hero, t, travel, signal }) {
       pen.strokeStyle = paint(colors.gold, .30 * (1 - i / 14))
       pen.beginPath(); pen.arc(sx, sy, 32 + i * i * .9 + i * 5, 0, 7); pen.stroke()
     }
-    pen.fillStyle = paint(colors.disc, .95)
+    pen.fillStyle = paint(colors.disc, colors.shine)
     pen.beginPath(); pen.arc(sx, sy, 30, 0, 7); pen.fill()
 
     step = ridges.length > 34 ? 8 : 5
@@ -156,7 +157,7 @@ export function create({ hero, t, travel, signal }) {
   hero.addEventListener('pointerleave', () => { pointer = null }, { signal })
   hero.addEventListener('click', event => {
     const ridge = ridges[ridgeAt(place(event))]  // A finger has already left by now, so do not use the hovered one.
-    if (ridge) travel({ ...ref, v: ridge.v })
+    if (ridge) travel({ ...ref, v: ridge.v, to: undefined })
   }, { signal })
   loop(hero, draw, signal)
   return {

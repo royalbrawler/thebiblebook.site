@@ -1,6 +1,6 @@
 # Landscape illustration
 
-The built-in image generation tool created [the reader banner](docs/assets/valley.webp). The selected PNG was encoded as WebP at quality 83.
+The built-in image generation tool created [the reader banner](docs/assets/valley.webp). The selected PNG was encoded as WebP at quality 83. [A smaller copy](docs/assets/valley-small.webp) serves screens up to 820 px wide.
 
 ## Final prompt
 

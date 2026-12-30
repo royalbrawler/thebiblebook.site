@@ -26,18 +26,19 @@
         }
       }
       root.dataset.bg = pick
-      root.dataset.theme = saved.theme || 'light'
+      root.dataset.theme = saved.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
       if (pick === 'still' || pick === 'lamp') {
         var picture = document.createElement('link')
         picture.rel = 'preload'
         picture.as = 'image'
-        picture.href = 'assets/valley.webp'
+        picture.fetchPriority = 'low'  // The text comes first.
+        picture.href = matchMedia('(max-width: 820px)').matches ? 'assets/valley-small.webp' : 'assets/valley.webp'
         document.head.append(picture)
       }
     })(document.documentElement)
   </script>
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js" onerror="document.documentElement.dataset.failed = ''"></script>
 </head>
 <body>
   <a class="skip" href="#passage">Skip to scripture</a>
@@ -81,7 +82,7 @@
           <button id="edition" class="control" aria-haspopup="dialog"><span></span><svg class="small"><use href="assets/icons.svg#down"/></svg></button>
         </div>
         <div class="group actions">
-          <button id="hebrew" aria-haspopup="dialog" hidden><b lang="he" aria-hidden="true">א</b><span>Hebrew</span></button>
+          <button id="hebrew" aria-pressed="false" hidden><b lang="he" aria-hidden="true">א</b><span>Word meanings</span></button>
           <button id="compare" aria-pressed="false" title="Compare translations" aria-label="Compare translations"><svg><use href="assets/icons.svg#compare"/></svg><span>Compare</span></button>
           <div class="divider"></div>
           <button id="save" class="icon" title="Bookmark chapter" aria-label="Bookmark chapter"><svg><use href="assets/icons.svg#bookmark"/></svg></button>
@@ -91,6 +92,11 @@
       <div id="columns" hidden></div>
     </div>
     <div class="reader">
+      <div id="failed" role="alert">
+        <p class="note" lang="en">The reader could not load. Check your connection.</p>
+        <p class="note" lang="bg">Четецът не се зареди. Проверете връзката си.</p>
+        <button class="control" onclick="location.reload()">Try again · <span lang="bg">Опитайте отново</span></button>
+      </div>
       <article id="passage" aria-labelledby="title" tabindex="-1">
         <noscript>Enable JavaScript to choose a book and read the Bible.</noscript>
       </article>
@@ -106,7 +112,7 @@
   <dialog aria-labelledby="dialog-title">
     <div class="dialog-head">
       <button class="icon" id="back" aria-label="Back to books" hidden><svg><use href="assets/icons.svg#back"/></svg></button>
-      <h2 id="dialog-title"></h2>
+      <h2 id="dialog-title" tabindex="-1"></h2>
       <button class="icon" id="close" aria-label="Close"><svg><use href="assets/icons.svg#close"/></svg></button>
     </div>
     <div id="panel"></div>
