@@ -1,6 +1,6 @@
 # Holy Bible · Библия
 
-[Read the Bible](https://thebiblebook.site/) in English, Bulgarian or New Testament Greek. Chapters load as you scroll, and the site returns to the verse where you stopped. Switch on word meanings to see the Hebrew or Greek behind linked words. Bookmarks, history and your place stay in your browser.
+[Read the Bible](https://thebiblebook.site/) in English, Bulgarian or New Testament Greek. Chapters load as you scroll, and the site returns to the verse where you stopped. Hover over a linked word or tap it to see its Hebrew or Greek meaning. Bookmarks, history and your place stay in your browser.
 
 ## Editions
 

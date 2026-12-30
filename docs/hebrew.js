@@ -46,7 +46,7 @@ function markWords(container, indexes) {
   container.replaceChildren(fragment)
 }
 
-// Linked words are ordinary text until the reader switches word meanings on.
+// Linked words behave like ordinary text when word meanings are off.
 export function updateWords(container) {
   if (!on()) closeWord()
   for (const verse of container.querySelectorAll('.copy')) {

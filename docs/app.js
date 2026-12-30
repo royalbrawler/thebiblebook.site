@@ -60,7 +60,7 @@ function store(key, value) {
 // The theme follows the device until the reader chooses one.
 const night = matchMedia('(prefers-color-scheme: dark)')
 const settings = {
-  size: 22, font: 'serif', background: 'surprise', words: 'off',
+  size: 22, font: 'serif', background: 'surprise', words: 'on',
   language: navigator.languages.find(code => /^(bg|en)\b/i.test(code))?.toLowerCase().startsWith('bg') ? 'bg' : 'en',
   ...load('settings', {})
 }
@@ -121,8 +121,8 @@ function toggleWords() {
 function wordPanel() {
   const greek = original(current) === 'greek'
   openPanel(t('Word meanings','Значения на думите'), settingsPanel)
-  const instructions = t(`Switch on word meanings, then hover over a linked word or tap it to see its ${greek ? 'Greek' : 'Hebrew'} dictionary form, transliteration and possible meanings. Select the verse number for bookmarks and sharing.`,
-    `Включете значенията, после задръжте показалеца върху свързана дума или я докоснете, за да видите речниковата ѝ форма на ${greek ? 'гръцки' : 'иврит'}, транслитерацията и възможните значения. За отметки и споделяне изберете номера на стиха.`)
+  const instructions = t(`Hover over a linked word or tap it to see its ${greek ? 'Greek' : 'Hebrew'} dictionary form, transliteration and possible meanings. Select the verse number for bookmarks and sharing.`,
+    `Задръжте показалеца върху свързана дума или я докоснете, за да видите речниковата ѝ форма на ${greek ? 'гръцки' : 'иврит'}, транслитерацията и възможните значения. За отметки и споделяне изберете номера на стиха.`)
   const detail = t('Meanings vary by context. Word links use the Berean translation tables. Matching in other translations is automatic and covers selected words.',
     'Значението зависи от контекста. Връзките се основават на таблиците на Berean. В другите преводи са свързани автоматично само избрани думи. Някои значения са на английски.') +
     (greek ? '' : t(' Aramaic passages are unmarked.', ' Арамейските пасажи са без връзки.'))

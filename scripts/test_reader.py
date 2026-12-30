@@ -349,9 +349,16 @@ def run(page, url):
     }""") == 5401
     expect(find("[data-step], .chapter-nav")).to_have_count(0)
     word = find('#verse-1 [data-strong="430"]')
+    expect(find('#hebrew')).to_have_attribute('aria-pressed', 'true')
+    word.hover()
+    expect(find('#gloss')).to_contain_text('God')
+    click('#hebrew')
+    expect(find('#definition')).to_be_hidden()
+    page.reload(wait_until='networkidle')
+    expect(find('#hebrew')).to_have_attribute('aria-pressed', 'false')
     word.hover()
     page.wait_for_timeout(350)
-    expect(find('#definition')).to_be_hidden()  # Plain text until word meanings are on.
+    expect(find('#definition')).to_be_hidden()
     expect(find('#passage [role=button]')).to_have_count(0)
     word.click()
     expect(find('#dialog-title')).to_have_text('Genesis 1:1 · BSB')
@@ -359,6 +366,7 @@ def run(page, url):
     click('#hebrew')
     expect(find('#hebrew')).to_have_attribute('aria-pressed', 'true')
     expect(find('#toast')).to_have_text('Select an underlined word to see its Hebrew meaning.')
+    before_lookup = len(requests)
     page.mouse.move(0, 0)
     word.hover()
     expect(find('#definition')).to_be_visible()
@@ -370,7 +378,7 @@ def run(page, url):
     find('#verse-1 [data-strong="1254"]').hover()
     expect(find('#latin')).to_have_text('bara')
     expect(find('#gloss')).to_contain_text('create')
-    assert sum('terms.json' in r for r in requests) == 1
+    assert sum('terms.json' in r for r in requests[before_lookup:]) == 1
     click('#type')
     click('dialog .link')
     expect(find('#panel')).to_contain_text('Tyndale House')
@@ -706,13 +714,13 @@ if __name__ == "__main__":
         try:
             url = f"http://127.0.0.1:{server.server_port}/web_bible/"
             run(fixed_background(browser.new_page()), url)
-            run_greek(fixed_background(browser.new_page(), words="on"), url)
+            run_greek(fixed_background(browser.new_page()), url)
             run_returning(fixed_background(browser.new_page()), url)
             run_first_visit(browser.new_page(locale="bg-BG", color_scheme="dark"), url)
             run_psalms(fixed_background(browser.new_page()), url)
             run_recovery(browser.new_page(), url)
             run_touch(fixed_background(browser.new_page(viewport={"width":390, "height":810}, is_mobile=True, has_touch=True),
-                                       words="on", language="bg"), url)
+                                       language="bg"), url)
             run_backgrounds(browser.new_page(), url)
         finally:
             browser.close()
