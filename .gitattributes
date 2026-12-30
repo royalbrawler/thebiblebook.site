@@ -1,0 +1,4 @@
+* text=auto
+docs/** text eol=lf
+*.woff2 binary
+*.webp binary

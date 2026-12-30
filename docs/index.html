@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read, search and compare the Old and New Testaments in the Berean Standard Bible, World English Bible and American Standard Version.">
+  <title>Holy Bible</title>
+  <link rel="icon" href="assets/book.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/valley.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#passage">Skip to scripture</a>
+  <header class="masthead">
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="Holy Bible home"><img src="assets/book.svg" width="47" height="42" alt="">Holy Bible</a>
+      <nav aria-label="Library">
+        <button id="read" aria-current="page"><svg><use href="assets/icons.svg#book"/></svg><span>Read</span></button>
+        <button id="bookmarks" aria-label="Bookmarks"><svg><use href="assets/icons.svg#bookmark"/></svg><span>Bookmarks</span></button>
+        <button id="history" aria-label="History"><svg><use href="assets/icons.svg#history"/></svg><span>History</span></button>
+      </nav>
+      <button id="search" aria-label="Search the Bible" aria-keyshortcuts="/">
+        <svg><use href="assets/icons.svg#search"/></svg><span>Search the Bible</span><kbd>/</kbd>
+      </button>
+      <div class="preferences">
+        <button id="language" title="Българска православна Библия" aria-label="Българска православна Библия"><svg><use href="assets/icons.svg#globe"/></svg><span>BG</span></button>
+        <button id="type" class="icon" title="Reading settings" aria-label="Reading settings">Aa</button>
+        <button id="theme" class="icon" title="Dark mode" aria-label="Dark mode"><svg><use href="assets/icons.svg#moon"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="eyebrow"><span id="testament"></span></div>
+      <h1 id="title"></h1>
+      <svg class="sprig" viewBox="0 0 128 26" aria-hidden="true">
+        <g id="branch">
+          <path d="M60 14C42 18 30 14 12 7" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <path d="M48 15c-7-1-10-5-11-10 6 1 9 5 11 10Zm-12-2c-7-1-11-6-12-11 5 1 10 5 12 11ZM22 11C13 10 8 6 4 3c7 0 14 2 18 8Zm8 1c-6 5-12 5-18 3 6-3 11-4 18-3Zm13 3c-6 6-11 7-17 6 5-5 11-6 17-6Zm11 0c-4 5-9 8-15 8 4-5 10-8 15-8Z"/>
+        </g>
+        <use href="#branch" transform="translate(128 0) scale(-1 1)"/>
+        <path d="M64 6c.6 4.5 1.8 6 5 7-3.2 1-4.4 2.5-5 7-.6-4.5-1.8-6-5-7 3.2-1 4.4-2.5 5-7Z"/>
+      </svg>
+    </div>
+    <div class="tools-wrap">
+      <div class="tools">
+        <div class="group">
+          <button id="choose" class="control primary" aria-haspopup="dialog">
+            <svg><use href="assets/icons.svg#book"/></svg><span>Books &amp; Chapters</span><svg class="small"><use href="assets/icons.svg#down"/></svg>
+          </button>
+          <button id="edition" class="control" aria-haspopup="dialog"><span></span><svg class="small"><use href="assets/icons.svg#down"/></svg></button>
+        </div>
+        <div class="group actions">
+          <button id="hebrew" aria-haspopup="dialog" hidden><b lang="he" aria-hidden="true">א</b><span>Hebrew</span></button>
+          <button id="compare" aria-pressed="false" title="Compare translations" aria-label="Compare translations"><svg><use href="assets/icons.svg#compare"/></svg><span>Compare</span></button>
+          <div class="divider"></div>
+          <button id="save" class="icon" title="Bookmark chapter" aria-label="Bookmark chapter"><svg><use href="assets/icons.svg#bookmark"/></svg></button>
+          <button id="share" class="icon" title="Share chapter" aria-label="Share chapter"><svg><use href="assets/icons.svg#share"/></svg></button>
+        </div>
+      </div>
+      <div id="columns" hidden></div>
+    </div>
+    <div class="reader">
+      <article id="passage" aria-labelledby="title" tabindex="-1">
+        <noscript>Enable JavaScript to choose a book and read the Bible.</noscript>
+      </article>
+      <div id="more" role="status"></div>
+      <footer id="credits"></footer>
+    </div>
+  </main>
+  <aside id="definition" role="tooltip" hidden>
+    <div><small id="term-language"></small><small id="term-code"></small></div>
+    <div><strong id="lemma" lang="he" dir="rtl"></strong><span id="latin" lang="en"></span></div>
+    <p id="gloss"></p>
+  </aside>
+  <dialog aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <button class="icon" id="back" aria-label="Back to books" hidden><svg><use href="assets/icons.svg#back"/></svg></button>
+      <h2 id="dialog-title"></h2>
+      <button class="icon" id="close" aria-label="Close"><svg><use href="assets/icons.svg#close"/></svg></button>
+    </div>
+    <div id="panel"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

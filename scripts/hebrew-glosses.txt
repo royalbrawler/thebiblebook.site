@@ -1,0 +1,418 @@
+# Strong number | English gloss | Bulgarian gloss | Bulgarian forms | optional WEB/ASV variants
+# Forms are only considered where the same source verse has the indicated Hebrew key.
+7225|beginning, first part, or firstfruits|начало, първа част или първи плодове|начало началото начатък начатъци първоберки
+430|God, gods, or divine beings|Бог, богове или небесни същества|Бог Бога Богу Боже Божий Божия Божие Божиите Божии Божията Божието Божият Богът богове боговете Божию Божиих|God gods
+1254|to create, bring into being|сътворявам, създавам|сътвори сътворил сътворих създаде създадох сътворен сътворени сътворя сътворихме|created create
+8064|sky or heavens|небе, небеса|небе небето небеса небесата небесни небесна небесен небесните небесната небесния небесното|heaven heavens sky
+776|earth, land, or ground|земя, страна или почва|земя земята земи земите страна страната земна земни земната земните|earth land ground
+1961|to be, become, or happen|съм, ставам, случвам се|беше бяха биде бидоха бъде бъдат бъдеш бъда бъдете бъдем стана станаха станах станеш случи|became become
+8414|formlessness, emptiness, or wasteland|безформеност, пустош|безвидна пустош пустиня
+922|emptiness or void|празнота, пустота|пуста пустота празна
+2822|darkness or obscurity|тъмнина, мрак|тъмнина тъмнината мрак мрака мракът
+6440|face, surface, or presence|лице, повърхност или присъствие|лице лицето присъствие
+8415|the deep, an abyss of water|бездна, водна глъбина|бездна бездната бездни бездните
+7307|wind, breath, or spirit|вятър, дихание или дух|дух духа духът духове духовете вятър вятъра вятърът ветрове ветровете дихание диханието духом|Spirit spirit wind breath
+7363|to hover or flutter|нося се, трептя|носеше трепти
+4325|water or waters|вода, води|вода водата води водите водна водни|water waters
+559|to say, speak, or declare|казвам, река|рече казва каза рекох казаха рекоха казвам кажи казал казах казваше кажеш кажете говори дума казваха казват казахте казваш казвал каже кажат кажа казвай говорейки думаше|say said saying saith says sayest
+216|light, brightness, or daylight|светлина, сияние|светлина светлината
+7200|to see, look at, or perceive|виждам, гледам, съзирам|видя видях видяха вижда гледа види видиш виж гледай видите видял видели гледаше видим вижте|saw see seen seeth
+2896|good, pleasing, or beneficial|добър, хубав, благ|добро добър добра добри доброто добрия добрите благо благ хубав хубава благостта благост добротата добрият добрината хубаво|good goodness
+914|to divide, separate, or distinguish|разделям, отделям, различавам|отдели раздели дели отделя отделяше отделят разделя разделяше отделиха|divide divided separate separated
+7121|to call, name, or proclaim|наричам, призовавам, възгласявам|нарече нарекоха нарекох нарекат повика вика извика призова зове призовавам назова нарекъл наречеш наречен нарича призови зоват извикаха|call called calleth
+3117|day, daylight, or a period of time|ден, дневна светлина или период|ден деня денят дни дните денем|day days
+3915|night|нощ|нощ нощта нощи нощем
+6153|evening or dusk|вечер, здрач|вечер вечерта привечер
+1242|morning or dawn|утро, зора|утро утрото сутрин сутринта заран
+259|one, single, or united|един, единствен, общ|един една едно едни единия единият
+7549|expanse or vault of the sky|твърд, небесен свод|твърд твърдта свод|firmament expanse
+6213|to do, make, or act|правя, извършвам|създаде направи направиха направя направих прави стори сториха върши извърши сътворим направите създава направят извърших извършиха изпълнява извършиш сториш|made make maketh doeth
+3220|sea or large body of water|море, голям воден басейн|море морето морета моретата морски
+3004|dry land|суша|суша сушата
+6086|tree, wood, or timber|дърво, дървесина|дърво дървото дървета дърветата дървесина
+6529|fruit, produce, or offspring|плод, добив, потомство|плод плода плодът плодове плодовете плодно плодни|fruit fruits
+2233|seed, offspring, or descendants|семе, потомство|семе семето семена потомство потомството|seed seeds
+1877|grass or tender green growth|трева, зеленина|трева тревата зеленина злачни зелена|green grass
+8121|sun|слънце|слънце слънцето
+3394|moon|луна|луна луната
+3556|star|звезда|звезда звезди звездите
+3974|a light or luminary|светило|светило светила светилата
+8141|year|година|година годината години годините
+5315|life, person, living being, or soul|живот, живо същество, душа|душа душата души душите същество същества живот живота душо съществата|soul souls life
+2416|living, alive, or life|жив, живот|жив жива живо живи живите живот живота животът
+5775|bird or flying creature|птица, летящо същество|птица птици птиците|birds bird fowl
+929|animal, beast, or livestock|животно, добитък|добитък добитъка животно животни животните
+1288|to bless or kneel|благославям, коленича|благослови благославя благословен благословени благословя благословиха благословена благословете благославяйте благословиш|blessed bless
+120|a human being or humankind|човек, човечество|човек човека човекът човеци човеците човешки людете човешка човечески|man men mankind
+121|Adam|Адам|Адам Адама
+6754|image or representation|образ, изображение|образ образа образът
+1823|likeness or resemblance|подобие|подобие подобието
+2145|male|мъжки пол|мъж мъжко мъжки
+5347|female|женски пол|жена женско женски
+376|man, individual, or husband|мъж, човек или съпруг|мъж мъжа мъжът мъже мъжете човек човека съпруг човеците|man men husband
+802|woman or wife|жена, съпруга|жена жената жени жените съпруга
+2332|Eve|Ева|Ева
+127|soil, ground, or land|почва, земя|земя земята пръст почва
+3068|the divine name, traditionally rendered LORD|Божието име, традиционно предавано като Господ|Господ Господа Господи Господу Господен Господня Господне Господни Господните Господнята Господнето Господният Иехова Господню Господния|Jehovah Yahweh LORD
+113|lord or master|господар, владетел|господар господарят господаря господине
+136|Lord, a title for God|Господ, обръщение към Бога|Господи Господ Господа
+410|God, deity, or mighty one|Бог, божество, могъщ|Бог Бога Боже
+7706|the Almighty|Всемогъщият|Вседържител Вседържителя Всемогъщ Всемогъщият Всемогъщия Вседържителят|Almighty
+6944|holiness or a sacred thing|святост, светиня|светиня светинята святост светостта
+6918|holy or set apart|свят, свещен|свет светият светия свети свето свята свят светите светата светий
+7673|to cease, stop, or rest|преставам, почивам|почина престана почива
+7676|Sabbath, a day of rest|събота, ден за почивка|събота съботата съботи
+1588|garden or enclosure|градина|градина градината рай рая
+5731|Eden|Едем|Едем Едема Едемската
+5104|river or stream|река, поток|река реката реки реките поток
+639|nose, face, or anger|нос, лице или гняв|ноздрите гняв гнева
+5397|breath or life breath|дихание, жизнено дихание|дихание диханието
+4191|to die or put to death|умирам, умъртвявам|умря умре умреш умряха умрат умрете
+1|father or ancestor|баща, праотец|баща бащата бащите отца отец отците праотец бащи отци отче|father fathers
+517|mother|майка|майка майката майки
+1121|son, child, or descendant|син, дете, потомък|син сина синът синове синовете чеда сину децата деца|son sons child children
+1323|daughter|дъщеря|дъщеря дъщерята дъщери дъщерите
+251|brother or kinsman|брат, сродник|брат брата братя братята брату брате братовия|brother brothers brethren
+8034|name or reputation|име, слава|име името имена имената|name names
+3820|heart, mind, or inner self|сърце, ум, вътрешен човек|сърце сърцето сърца сърцата
+3824|heart, mind, or will|сърце, ум, воля|сърце сърцето сърца сърцата
+1697|word, matter, or event|дума, слово, дело|слово словото слова словата дума думата думи думите дело делата|word words matter
+1696|to speak or tell|говоря, казвам|говори говореше говорех говорих говоря каза рече изрече говорете говориш говореха говориха заговори говорил|speak spoke spake speaking spoken
+8085|to hear, listen, or obey|чувам, слушам, покорявам се|чу чуха чух чуй слушай слуша слушайте чува слушат слушаш слушате чуваш чувайте чухме изслушай|heard hear hearken
+3045|to know, recognize, or understand|зная, познавам, разбирам|знае знаеш знам позна узнал узна знаете знаех узнах зная узнаете познаете|know knew known knoweth
+157|to love|обичам|обича обичам обичаш възлюби възлюбих люби обичай обичат обичаше обичате любя възлюбиха любиш любят любете|love loved loveth
+160|love or affection|любов, обич|любов любовта обич
+7965|peace, welfare, or wholeness|мир, благополучие, цялост|мир мира мирът покой
+2617|steadfast love, kindness, or mercy|милост, благост, вярна любов|милост милостта благост благостта милости милостите милосърдие|lovingkindness kindness mercy
+571|truth, reliability, or faithfulness|истина, вярност|истина истината вярност верността|truth faithfulness
+1285|covenant or agreement|завет, договор|завет завета заветът договор завете съюз|covenant
+8451|instruction, teaching, or law|наставление, учение, закон|закон закона законът учение
+4687|commandment or charge|заповед, повеля|заповед заповедта заповеди заповедите
+6666|righteousness or justice|праведност, справедливост|правда правдата праведност
+6662|righteous or just|праведен, справедлив|праведен праведния праведник праведници праведните
+2451|wisdom or skill|мъдрост, умение|мъдрост мъдростта премъдрост премъдростта
+1870|way, path, or course of life|път, начин на живот|път пътя пътят пътища пътищата
+4428|king or ruler|цар, владетел|цар царя царят царе царете царю царев царевия|king kings
+4467|kingdom or dominion|царство, владение|царство царството царства
+5971|people or nation|народ|народ народа народът народи народите
+1471|nation or people|народ, племе|народ народа народи народите езичници
+1004|house, home, or household|дом, къща, семейство|дом дома домът къща къщата домове домовете къщи|house houses household
+5892|city or town|град|град града градът градове градовете|city cities
+2022|mountain or hill|планина, хълм|планина планината планини планините хълм хълма планински|mount mountain mountains hill
+3027|hand or power|ръка, сила|ръка ръката ръце ръцете|hand hands
+5869|eye or spring|око, извор|око окото очи очите извор
+7218|head, chief, or top|глава, началник, връх|глава главата глави началник връх
+3899|bread or food|хляб, храна|хляб хляба храна хлябът хлябове|bread food
+1818|blood|кръв|кръв кръвта
+1320|flesh, body, or meat|плът, тяло, месо|плът плътта месо месото
+784|fire|огън|огън огъня огънят
+6963|voice, sound, or noise|глас, звук|глас гласа гласът
+5769|eternity, long duration, or antiquity|вечност, дълъг период|век века векове вечен вечно вечни вовеки
+7451|bad, evil, or harmful|лош, зъл, вреден|зло злото зъл зли лошо
+7462|to pasture, tend, or shepherd|паса, грижа се за стадо|пастир пастирът пастира пастири пасе пасат паси|shepherd shepherds feed
+2637|to lack or be in need|нуждая се, изпитвам недостиг|нуждая липсва нуждае оскъднее|lack want
+4194|death|смърт|смърт смъртта
+6757|deep darkness or shadow of death|мрак, смъртна сянка|сянка сянката
+3372|to fear or stand in awe|страхувам се, благоговея|боя бои боят уплаша изплаши страхувай страхува боиш боите бой бойте уплаших уплашиха уплаши|fear afraid feared
+3444|deliverance or salvation|спасение, избавление|спасение спасението
+4899|anointed one, messiah|помазаник, месия|помазаник помазаника помазаникът
+4397|messenger or angel|вестител, ангел|ангел ангела ангелът ангели вестител
+5030|prophet or spokesman|пророк, говорител|пророк пророка пророкът пророци пророците
+3548|priest|свещеник|свещеник свещеника свещеници свещениците свещеникът свещенически|priest priests
+5414|to give, put, or appoint|давам, поставям|даде дам дадох дадоха дава дадат даваше давам дадеш дадете дайте даваш дават дай дадохме постави предаде предам|give given gave giveth
+935|to come, enter, or bring|идвам, влизам, довеждам|дойде дойдоха влезе влязоха дохожда дохождаше дойдеш дойдох дойда дойдат влиза влезеш влязъл доведе донесе|come came cometh enter entered bring brought
+1980|to walk or go|ходя, вървя|ходи ходеше върви тръгна отиде ходят ходиш ходим вървя вървеше отидоха|walk walked walketh go went
+3318|to go out, lead out, or bring forth|излизам, извеждам, произвеждам|излезе излязоха излиза изведох изведе изведи изведа излизат излез излязъл произведе произведох произлезе
+7725|to return or turn back|връщам се, обръщам се|върна върнаха върни обърна върнете върнат връща връщат върнах възвърна подкрепя|return returned restore restoreth
+7971|to send or let go|пращам, изпращам|прати изпрати пратиха изпратя изпратиха пращам изпращам изпратих изпратили пратих|send sent
+3212|to go or walk|отивам, ходя|отиде отидоха иде иди идете идат идва вървя вървят|go went goeth walk
+3947|to take, receive, or bring|вземам, приемам|взе взеха вземи вземете вземеш взема взех взехте вземат|take took taken
+3205|to bear a child or beget|раждам|роди родиха роден родила ражда раждат родих|begat born bare
+5146|Noah|Ной|Ной Ноя Ною
+85|Abraham|Авраам|Авраам Авраама Аврааму
+87|Abram|Аврам|Аврам Аврама Авраму
+3327|Isaac|Исаак|Исаак Исаака
+3290|Jacob|Иаков|Иаков Иакова
+3478|Israel|Израил|Израил Израиля Израилев Израилеви Израилевите Израилю Израилтяните Израилевия Израилевата Израилева Израилевият Израилевото|Israel Israelites
+3063|Judah|Иуда|Иуда Иудея Иудин Иудини Иудов Иудовите Иудовия Иудина Иудеев Иудеи|Judah
+3130|Joseph|Иосиф|Иосиф Иосифа
+4872|Moses|Моисей|Моисей Моисея Моисею
+175|Aaron|Аарон|Аарон Аарона
+1732|David|Давид|Давид Давида Давидов
+8010|Solomon|Соломон|Соломон Соломона
+3389|Jerusalem|Иерусалим|Иерусалим Иерусалима
+4714|Egypt|Египет|Египет Египетската Египетска
+4210|psalm or song of praise|псалом, хвалебна песен|псалом песен
+
+# Creation, time and the natural world
+996|between, among, or in the midst of|между, сред, посред|между посред
+8478|under, beneath, or in place of|под, отдолу, вместо|под отдолу вместо|beneath underneath
+6960|to wait for, hope in, or gather|чакам, надявам се или се събирам|събере събра съберат чака чакам чакай чаках надявам надяват|wait waited gathered
+4725|place, location, or dwelling|място, местност, обиталище|място мястото места местата|place places
+1876|to sprout or bring forth new growth|пониквам, произвеждам зеленина|произведе поникне поникна
+6212|herb, grass, or vegetation|трева, злак, растение|трева тревата треви злак злакове растение растения|herb herbs grass plants
+2232|to sow or produce seed|сея, засявам, давам семе|сее сея сееш сеещ засява пося посяха|sow sowed soweth sown
+4327|kind or species|вид, род|род рода родовете вид вида|kind kinds
+215|to give light, illuminate, or shine|светя, осветявам, озарявам|светят свети освети осветлява озари сияе|shine shineth
+226|sign, symbol, or token|знак, знамение, белег|знак знака знакове знаците знамение знамения знаменията белег|sign signs token
+4150|appointed time, festival, or meeting place|определено време, празник, място за среща|време времена времената празник празници празниците събрание събранието|season seasons feast feasts meeting
+1419|great, large, or important|велик, голям, значителен|голям голямо големи големия голямата големите голямото големият велик велики великия великият велика велико|great greater greatest large
+4475|rule, authority, or dominion|власт, господство, управление|власт властта управление господство господството управлява|dominion rule
+4910|to rule or govern|владея, управлявам|управлява управляват владее владей владеят господарува|rule ruleth reign
+7287|to have dominion or exercise authority|господствам, владея|господарува господарувайте господствува владее владейте|dominion rule
+5774|to fly or soar|летя, излитам|лети летят полетят полетя хвърчи хвърчат|fly flying
+8317|to teem, swarm, or multiply|гъмжа, размножавам се|гъмжат гъмжи гъмжеше размножиха|swarm swarmeth swarmed
+8318|a swarming or creeping creature|дребно пълзящо животно, влечуго|влечуги влечугите гадини гадовете|creeping
+8577|great sea creature, serpent, or dragon|морско чудовище, змия, змей|риби змия змей змея чудовище чудовища|monsters dragons
+3671|wing, edge, or corner of a garment|крило, край на дреха|крило крилото криле крилете крила крилата пернати|winged wings wing
+7430|to move along the ground or creep|пълзя, движа се по земята|пълзи пълзят пълзящи движи движат|creep creepeth moveth creeps
+7431|a small moving or creeping animal|пълзящо животно, влечуго|гадини гадина гадове гадовете влечуги влечугите|creeping
+6509|to bear fruit or be fruitful|плодя се, давам плод|плодете плодят плоди плодовит плодовита наплоди|fruitful
+7235|to increase, multiply, or become numerous|умножавам, ставам многоброен|множете множат умножи умножа умножава умножиха размножи размножат размножа|multiply multiplied increase
+4390|to fill, be full, or complete|пълня, напълвам, изпълвам|пълнете пълен пълна пълно пълни изпълни изпълниха напълни напълниха изпълня|fill filled full
+3533|to subdue or bring under control|подчинявам, овладявам|обладайте покори покорете подчини|subdue subdued
+1710|fish or the fish of a body of water|риба, риби|риба рибата риби рибите|fish fishes
+402|food or something to eat|храна, ястие|храна храната ядене|food meat
+3418|green growth or fresh vegetation|зеленина, зелено растение|зелен зелена зелено зелени зеленина тревист|green
+3605|all, every, or the whole|всичко, всеки, цял|всички всичко всеки всяка всяко всичкия всичките всичката всичкото всичкият цял цялата цялото целия всякаква всякакви всякакво всякакъв|all every
+3966|very, exceedingly, or great strength|твърде, много или голяма сила|твърде много извънредно премного сили силите|exceedingly strength
+2009|look, behold, or see|ето, виж|ето|behold Behold
+8145|second, next, or another|втори, следващ|втори втора второ втория вторият втората второто|second
+7992|third, or a third part|трети, една трета|трети третия третият трета третата трето третото|third
+7243|fourth, or a fourth part|четвърти, една четвърт|четвърти четвъртия четвъртият четвърта четвъртото|fourth
+2549|fifth, or a fifth part|пети, една пета|пети петия петият пета петата петото|fifth
+8345|sixth, or a sixth part|шести, една шеста|шести шестия шестият шеста шестата шестото|sixth
+7637|seventh, or a seventh part|седми, една седма|седми седмия седмият седма седмата седмото|seventh
+7223|first, former, or earliest|първи, предишен|първи първия първият първа първата първото предишния|first former
+8147|two or both|два, двама, двата|два две двама двете двата двамата двамина|two both
+7969|three|три, трима|три трите трима тримата|three
+702|four|четири, четирима|четири четирите четирима четиримата|four
+2568|five|пет, петима|пет петте петима|five
+8337|six|шест|шест шестте|six
+7651|seven|седем|седем седемте|seven
+6235|ten|десет|десет десетте|ten
+6242|twenty|двадесет|двайсет двадесет двайсетте|twenty
+7970|thirty|тридесет|трийсет тридесет|thirty
+705|forty|четиридесет|четирийсет четиридесет четиресет|forty
+2572|fifty|петдесет|петдесет петдесетте|fifty
+3967|hundred|сто, стотица|сто стотин стотици|hundred hundreds
+505|thousand or clan|хиляда, род|хиляда хиляди хилядите|thousand thousands
+6256|time, season, or occasion|време, срок, случай|време времето времена час часа|time season
+2320|new moon or month|новолуние, месец|месец месеца месецът месеци месеците новолуние новолуния|month months
+1755|generation or age|поколение, род, век|род рода родове поколения поколение поколението|generation generations
+7704|field, open land, or countryside|поле, нива, открита местност|поле полето полски полска полските нива нивата ниви нивите|field fields
+6083|dust, loose earth, or soil|прах, пръст, почва|прах праха прахта пръст пръстта|dust
+68|stone or rock|камък, скала|камък камъка камъкът камъни камъните каменни|stone stones
+4057|wilderness, desert, or grazing land|пустиня, необитаема земя|пустиня пустинята пустини пустинна|wilderness desert
+4306|rain|дъжд|дъжд дъжда дъждът дъждове|rain
+6051|cloud or cloud mass|облак, облачна маса|облак облака облакът облаци облаците облачен облачния|cloud clouds
+3754|vineyard|лозе|лозе лозето лозя лозята|vineyard vineyards
+6629|flock of sheep or goats|стадо овци или кози, дребен добитък|стадо стадото стада стадата овци овцете|sheep flock flocks
+1241|cattle, herd, or oxen|едър добитък, говеда|говеда говедата волове воловете|cattle oxen herd herds
+3532|lamb or young sheep|агне, млада овца|агне агнета агнетата агнето|lamb lambs
+5483|horse|кон|кон коня коне конете|horse horses
+2543|donkey|магаре, осел|осел осела осли ослите магаре магарета|ass asses donkey
+3196|wine|вино|вино виното|wine
+7458|hunger or famine|глад, недостиг на храна|глад глада гладът|hunger famine
+
+# Psalms, prayer and worship
+7257|to lie down or settle at rest|лягам, почивам, настанявам се|лежи легне почива настанява настани|lie lieth
+4999|pasture, meadow, or dwelling|пасбище, ливада, обиталище|пасбища пасбище пасбищата жилище жилища обиталище|pastures pasture
+5095|to lead gently or guide to rest|водя грижливо, насочвам към покой|води водиш водя поведе|lead leadeth leads
+4496|rest, quietness, or resting place|покой, тишина, място за почивка|тихи покой покоя почивка успокоение|still quiet rest
+5148|to guide or lead|водя, насочвам, напътствам|води водиш водя поведе насочи насочва насочвай напътствува напъти водил|guide guideth lead leadeth leads
+4570|track, path, or course|пътека, път, посока|пътя пътека пътеки пътеките пътища пътищата|path paths
+6664|justice, rightness, or righteousness|правда, праведност, справедливост|правда правдата праведност справедливост справедливостта|righteousness justice
+1516|valley or ravine|долина, дол, клисура|долина долината долини долините дол дола|valley valleys
+7626|rod, staff of authority, or tribe|жезъл, тояга, племе|жезъл жезъла жезълът тояга тоягата коляно коляното колена колената племе племето|rod tribe tribes
+4938|staff, walking stick, or support|палица, тояга, опора|палица палицата тояга тоягата подпорка опора|staff
+5162|to comfort, feel sorrow, or relent|утешавам, съжалявам, разкайвам се|успокояват утеши утешават утешава утеша утешете разкая разкаях съжали|comfort comforted repent repented
+6186|to arrange, prepare, or set in order|нареждам, приготвям, подреждам|приготви приготвя нареди наредиха нарежда|prepare preparest
+7979|table or meal|трапеза, маса|трапеза трапезата трапези маса масата|table tables
+6887|to besiege, press hard, or act as an enemy|обсаждам, притеснявам, враждувам|врагове враговете врага неприятели неприятелите обсади обсадиха|enemies adversaries
+1878|to make rich, refresh, or anoint generously|обогатявам, освежавам, помазвам обилно|помаза помазва|anoint anointest anointed
+8081|oil, especially olive oil|масло, елей, зехтин|елей елея масло маслото зехтин|oil
+3563|cup or portion|чаша, дял|чаша чашата чаши чашите|cup
+7310|abundance or fullness|изобилие, пълнота|препълнена изобилие
+7291|to pursue, follow after, or chase|преследвам, следвам, гоня|придружават преследват преследваха гони гонят гониха подгониха|pursue pursued follow
+5945|upper, highest, or the Most High|горен, най-висок, Всевишният|Всевишния Всевишният Всевишни Всевишному горния горната|High
+6738|shadow, shade, or protection|сянка, закрила|сянка сянката|shadow shade
+4268|refuge or shelter|прибежище, убежище, заслон|прибежище прибежището убежище убежището|refuge shelter
+4686|fortress, stronghold, or place of safety|крепост, защита, укрепление|защита крепост крепостта крепости твърдиня твърдинята|fortress stronghold
+2620|to take shelter or seek refuge|търся закрила, уповавам се|уповавам уповават уповава прибягвам прибягват|refuge trust
+5337|to rescue or deliver from danger|избавям, спасявам от опасност|избави избавя избавиш избавил избавете спаси спася|deliver delivered delivereth rescue
+6341|snare, trap, or sheet of metal|примка, клопка, метална пластина|примка примката примки клопка клопката|snare snares
+1698|plague or pestilence|чума, мор, зараза|пораза мор мора зараза чума|pestilence plague
+5133|feathers or plumage|пера, перушина|пера перата перушина|feathers pinions
+6793|large shield, protection, or cold|голям щит, защита или студ|щит щитове щитовете студ|shield shields
+4043|shield or protector|щит, закрилник|щит щита щитът щитове щитовете защитник|shield shields buckler
+6697|rock, cliff, or rocky refuge|скала, канара, твърдина|скала скалата канара канарата твърдиня|rock rocks
+5553|crag, cliff, or rock|скала, канара|скала скалата скали скалите канара канарата|rock rocks crag
+982|to trust or feel secure|доверявам се, уповавам се|уповавам уповава уповават уповаваш уповах уповайте надявам надява надея|trust trusteth trusted
+530|faithfulness, firmness, or trustworthiness|вярност, твърдост, надеждност|вярност верността вяра вярата|faithfulness faith
+539|to be firm, trustworthy, or believe|верен съм, доверявам се, вярвам|повярва повярваха повярвах вярват вярва верен верни вярно|believe believed faithful
+2580|favor, grace, or acceptance|благоволение, благодат, милост|благоволение благоволението милост благодат|grace favor favour
+2603|to show favor or be gracious|показвам милост, смилявам се|помилуй помилва помилваш помилвам смили милостив|gracious mercy
+7355|to show compassion or mercy|смилявам се, проявявам милост|смили смилих помилва помилуй помилвам помилувам милува|compassion mercy
+7356|compassion, tender mercy|милосърдие, състрадание, щедрости|щедрости щедростите милосърдие милосърдието|mercies compassion
+8615|hope, expectation, or cord|надежда, очакване или връв|надежда надеждата очакване връв|hope expectation
+3176|to wait or hope for|чакам, надявам се|надявам надяват надява чакам очаквам уповавам|hope hoped wait
+3374|fear, reverence, or awe|страх, почит, благоговение|страх страха страхът благоговение|fear reverence
+6419|to pray or intercede|моля се, застъпвам се|моля моли моляха молеше помоли молите помолете молете помолиха|pray prayed
+8605|prayer or petition|молитва, молба|молитва молитвата молитви молитвите|prayer prayers
+8416|praise, song of praise, or renown|хвала, възхвала, слава|хвала хвалата хваление похвала слава|praise praises
+8426|thanksgiving, praise, or thank offering|благодарност, хвала, благодарствена жертва|благодарност благодарение благодарствена хвала|thanksgiving thanks
+2167|to sing praise or make music|пея хвала, свиря|пея пейте възпявам възпейте възпея|sing praises
+8057|joy, gladness, or celebration|радост, веселие|радост радостта веселие веселието|joy gladness
+8055|to rejoice or make glad|радвам се, веселя се|радва радува радват радвам радвайте весели веселят веселя веселете възрадва|rejoice glad
+1293|blessing or gift of favor|благословия, благословение|благословение благословението благословения благословия|blessing blessings
+3519|glory, honor, or splendor|слава, чест, величие|слава славата чест честта величие|glory honour honor
+3513|to be heavy, give weight to, or honor|тежа, почитам, прославям|почитай почитат почита прослави прославя|honour honor glorify
+7812|to bow down in homage or worship|покланям се, падам ничком|поклони поклониха покланят кланяй кланят покланяйте покланя|worship worshipped bowed
+3467|to save, deliver, or bring victory|спасявам, избавям, дарявам победа|спаси спася спасява спасяваш спасил спасявай спасител спасителя|save saved saviour
+3468|salvation, deliverance, or victory|спасение, избавление, победа|спасение спасението победа|salvation deliverance
+1350|to redeem, reclaim, or act as a kinsman|изкупвам, откупвам, застъпвам се като роднина|изкупи изкупих изкупя изкупител изкупителя изкупителят откупи|redeem redeemed Redeemer
+543|amen, truly, or so be it|амин, истина е, тъй да бъде|амин|Amen
+3069|the divine name, sometimes rendered GOD|Божието име, понякога предавано като Бог|Бог Боже Бога|Jehovah GOD
+
+# People, places, family and community
+5650|servant, slave, or subject|слуга, раб, роб|слуга слугата слуги слугите слуго раб раба рабът раби рабите роб роби робството|servant servants bondman slave slaves
+582|people, men, or humankind|люде, мъже, човечество|люде людете човеци човеците мъже мъжете хора хората|men people
+5288|boy, youth, or young attendant|момче, момък, млад слуга|момче момчето момък момъкът момъка момци момците отрок отрока|lad youth
+269|sister or female relative|сестра, сродница|сестра сестрата сестри сестрите|sister sisters
+4940|family, clan, or kinship group|семейство, род, племе|семейство семейства род рода родове родовете племе племена|family families
+1060|firstborn child or animal|първороден, първенец|първороден първородния първородният първородните първородни първенец първенеца|firstborn
+5159|inheritance, property, or allotted portion|наследство, наследствен дял|наследство наследството дял|inheritance possession
+7453|neighbor, companion, or friend|ближен, другар, приятел|ближен ближния ближният другар другаря приятел приятеля|neighbor neighbour friend
+1616|foreigner living among a people, sojourner|пришълец, заселил се чужденец|пришълец пришълеца пришълци пришълците чужденец чужденеца|sojourner stranger
+341|enemy or adversary|враг, противник, неприятел|враг врага врагът врагове враговете неприятел неприятеля неприятели неприятелите|enemy enemies
+2205|elder, old man, or aged|старейшина, старец, стар|старец стар старци старците старейшини старейшините старейшина|elders elder old
+8269|prince, commander, or official|княз, началник, военачалник|княз княза князе князете князът началник началници началниците военачалник|prince princes captain captains
+6635|army, host, or organized service|войнство, войска, служба|войнство войнства войнствата воинства войска войската войски войските Саваот|hosts host army
+4421|battle, war, or warfare|битка, война, бой|война войната войни битка битката бой боя|battle war
+2719|sword or blade|меч, острие|меч меча мечът мечове мечовете|sword swords
+5712|congregation, assembly, or community|общество, община, събрание|общество обществото община общината събранието|congregation assembly
+6951|gathered assembly or congregation|събрание, множество|събрание събранието общество обществото множество|assembly congregation
+4294|staff, rod, or tribe|тояга, жезъл, племе|жезъл жезъла тояга тоягата коляно колената колена племе племена племето|tribe tribes rod
+6547|Pharaoh, title of the ruler of Egypt|фараон, титла на египетския владетел|фараон фараона фараонът фараону фараонови фараонов фараоновия фараонова|Pharaoh
+7586|Saul or Shaul|Саул, Шаул|Саул Саула Саулу Саулов Сауловия|Saul
+3091|Joshua or Jeshua|Иисус Навин, Иешуа|Иисус Иисуса Иисусу Иешуа|Joshua
+8050|Samuel|Самуил|Самуил Самуила Самуилу|Samuel
+3414|Jeremiah|Иеремия|Иеремия Иеремии Иеремию|Jeremiah
+1144|Benjamin|Вениамин|Вениамин Вениамина Вениаминов Вениаминово Вениаминови|Benjamin
+6215|Esau|Исав|Исав Исава Исаву|Esau
+3881|Levite, a member of the tribe of Levi|левит, потомък на Левий|левит левита левити левитите|Levite Levites
+669|Ephraim|Ефрем|Ефрем Ефрема Ефремов Ефремово Ефремови|Ephraim
+4519|Manasseh|Манасия|Манасия Манасии Манасиин Манасиево|Manasseh
+6430|Philistine|филистимец|филистимец филистимеца филистимци филистимците|Philistine Philistines
+894|Babel or Babylon|Вавилон|Вавилон Вавилона Вавилонски Вавилонския Вавилонският|Babylon Babel
+3383|Jordan, the river|река Иордан|Иордан Иордана Иорданския|Jordan
+6726|Zion, a name for Jerusalem or its hill|Сион, име на Иерусалим или на хълма му|Сион Сиона Сионе Сионова Сионов Сионската|Zion
+3667|Canaan or a merchant|Ханаан или търговец|Ханаан Ханаана Ханаанска Ханаанската Ханаански|Canaan
+4124|Moab|Моав|Моав Моава Моавски Моавската|Moab
+123|Edom|Едом|Едом Едома Едомска Едомската|Edom
+804|Assyria or Asshur|Асирия, Асур|Асирия Асур Асирийски Асирийския Асирийският|Assyria Asshur
+8111|Samaria|Самария|Самария Самарийския Самарийската|Samaria
+# Law, offerings and sanctuary
+6680|to command, order, or charge|заповядвам, повелявам|заповядвам заповяда заповядах заповядал заповядаха заповядай повели повелих|command commanded commandeth
+8104|to keep, guard, watch, or observe|пазя, съблюдавам, охранявам|пази пазят пазиш пазете пазите пазя пазеха спазва спазват съблюдава съблюдавайте|keep keepeth kept observe guard
+2706|statute, decree, or prescribed portion|наредба, устав, закон|наредба наредби наредбите устав устава устави уставите закон закона закони|statute statutes ordinance
+2708|ordinance, custom, or established law|постановление, наредба, обичай|наредби наредбите постановление постановления устав устави уставите закони|ordinance ordinances statutes
+4941|judgment, justice, or legal ruling|съд, правосъдие, присъда|съд съда съдът съдби съдбите правосъдие присъда съдилище закони законите|judgment judgments justice ordinances
+8199|to judge, govern, or decide a dispute|съдя, управлявам, решавам спор|съди съдят съдете съдил съдия съдии съдиите съдя|judge judged judges
+7563|wicked, guilty, or a wrongdoer|нечестив, виновен, грешник|нечестив нечестивия нечестивият нечестиви нечестивите грешник грешници грешниците|wicked
+2398|to sin, do wrong, or miss the mark|греша, съгрешавам|съгреши съгреших съгрешиха съгрешихме съгрешава греши грешат|sin sinned
+2403|sin, guilt, or a sin offering|грях, вина, жертва за грях|грях греха грехът грехове греховете|sin sins
+5771|iniquity, guilt, or its consequences|беззаконие, вина, последица от грях|беззаконие беззаконието беззакония беззаконията вина вината греха греховете|iniquity iniquities guilt
+6588|transgression, offense, or rebellion|престъпление, грях, бунт|престъпление престъпления престъпленията беззакония беззаконията грехове греховете|transgression transgressions rebellion
+3722|to make atonement or seek forgiveness|извършвам умилостивение, изкупвам вина|очисти очистя очистят умилостивение изкупи изкупление|atonement
+2891|to be clean, cleanse, or purify|чист съм, очиствам|очисти очистя очистете очистят очистен чист|cleanse cleansed purify
+2889|clean or pure|чист, непорочен|чист чиста чисто чисти чистите|clean pure
+2931|unclean or impure|нечист, осквернен|нечист нечисти нечисто нечиста нечистите нечистото|unclean
+6942|to set apart, sanctify, or make holy|освещавам, посвещавам|освети осветя осветете осветиха осветен посвети|sanctify sanctified consecrate
+2076|to slaughter for sacrifice or offer a sacrifice|коля за жертва, принасям жертва|принесе принася принасят принесоха закла|sacrifice sacrificed
+2077|sacrifice or sacrificial animal|жертва, жертвено животно|жертва жертвата жертви жертвите|sacrifice sacrifices
+4503|gift, tribute, or grain offering|дар, данък, хлебен принос|дар дарове даровете хлебен хлебния хлебното принос приноса приношение|offering tribute present
+5930|burnt offering or ascent|всесъжение, изкачване|всесъжение всесъжението всесъжения всесъженията|burnt
+4196|altar, a place of sacrifice|жертвеник, олтар|жертвеник жертвеника жертвеникът жертвеници жертвениците олтар олтара|altar altars
+1964|temple, palace, or great hall|храм, дворец, зала|храм храма храмът дворец двореца|temple palace
+4908|dwelling place or tabernacle|обиталище, скиния|скиния скинията жилище жилището обиталище|tabernacle dwelling
+727|chest, ark of the covenant, or coffin|ковчег, ковчег на завета|ковчег ковчега ковчегът|ark
+8392|ark or floating basket|ковчег, плаваща кошница|ковчег ковчега ковчегът кошче кошчето|ark
+168|tent, dwelling, or tabernacle|шатра, жилище, скиния|шатра шатрата шатри шатрите скиния скинията|tent tents tabernacle
+4264|camp or encamped army|стан, лагер, войска|стан станът станове лагер лагера|camp
+8179|gate or entrance to a city|порта, градски вход|порта портата порти портите врата вратата вратите|gate gates
+6607|opening, doorway, or entrance|вход, врата, отвор|вход входа входът врата вратата|door entrance
+3678|throne or seat of authority|престол, трон|престол престола престолът престоли|throne
+3701|silver or money|сребро, пари|сребро среброто сребърен сребърна сребърни пари парите|silver money
+2091|gold|злато|злато златото златен златна златно златни златните златния|gold golden
+5178|copper or bronze|мед, бронз|мед медта меден медни медния медната|bronze brass
+1270|iron|желязо|желязо желязото железен железни железния|iron
+3627|vessel, utensil, tool, or equipment|съд, прибор, оръдие, снаряжение|съдове съдовете съсъди съсъдите оръдия прибори|vessels utensils
+520|cubit, a measure based on the forearm|лакът, мярка за дължина|лакът лакти лакътя|cubit cubits
+5088|vow or pledge|обет, обещание|обет обета обети обетите|vow vows
+
+# Common actions, character and daily life
+3427|to sit, live, or settle|седя, живея, заселвам се|живее живеят живееше живееха живееш живея живял засели заселиха обитава обитават жители седна седеше седи|dwell dwells dwelleth dwelt sit sat inhabitants
+7931|to dwell, settle, or reside|обитавам, живея, пребивавам|обитава обитавам обитават живее живея живеят засели пребъдва|dwell dwelt dwelling
+3885|to spend the night, stay, or complain|нощувам, оставам или роптая|обитава пренощува пренощуваха нощува нощуваха роптаеха|abide lodge lodged
+5643|shelter, hiding place, or secrecy|укритие, покрив, тайна|покрива покрив скришно тайно тайна убежище|shelter secret
+5526|to cover, shield, or weave together|покривам, закрилям, сплитам|осени покри покрива покрие закриля|cover covered
+84|wing, pinion, or plumage|крило, пера|перата крила криле крилете|pinions feathers
+5507|buckler or protective barrier|щит, защитна ограда|ограда щит|buckler
+8432|middle, midst, or interior|среда, вътрешност, посред|посред всред сред средата|midst middle
+7230|abundance, multitude, or greatness|изобилие, множество, голямо количество|множество многото изобилие голямата|abundance multitude
+835|happiness or blessedness|блаженство, щастие|блажен блажени блажена блаженство|blessed happy
+1984|to praise, boast, or shine|хваля, величая, сияя|хвалете хвали хваля хвалят хвалим хвалите прославя|praise praised
+5647|to serve, labor, or cultivate|служа, работя, обработвам|служи служат служиш служа служете служите служиха слугува работи обработва|serve served worship
+5656|work, service, or worship|работа, служба, служение|работа работата служба службата служение служението|service work
+4399|work, occupation, or craftsmanship|работа, занятие, изработка|работа работата дело делото дела делата|work labour
+4639|deed, work, or product|дело, постъпка, творение|дело делото дела делата работа работата творение|work works deeds
+1129|to build or rebuild|строя, съграждам, възстановявам|съгради съградиха съградя построи построиха построя строи градят|build built
+398|to eat, consume, or devour|ям, изяждам, поглъщам|яде яж яжте ям ядеш ядох ядоха ядат ядете ядохме ял изяде изядоха изядат|eat ate eaten eateth devour
+8354|to drink|пия|пие пий пийте пия пиха пи пиеш пият пиете|drink drank drunk
+5375|to lift, carry, bear, or forgive|вдигам, нося, понасям, прощавам|вдигна подигна подигнаха дигна дигнаха носи носят носеха понесе прости|lift lifted carry bear bare
+5927|to go up, ascend, or bring up|изкачвам се, възлизам, издигам|възлезе възлязоха възлез изкачи изкачиха качи качиха издигна|ascend ascended
+3381|to go down or descend|слизам, спускам се|слезе слязоха слез слизат слиза слязох слезте|descend descended
+6965|to stand up, arise, or establish|ставам, изправям се, утвърждавам|стани станете стана станаха изправи възстана възстанаха въздигна|rise arise arose risen establish
+5975|to stand, stay, or take a position|стоя, спирам, заставам|стои стоеше стояха стоят застана застанаха застани спря|stand stood
+5307|to fall, collapse, or be struck down|падам, рухвам, загивам|падна паднаха падне паднат паднал пада паднали|fall fell fallen
+5674|to pass over, cross, or transgress|минавам, преминавам, престъпвам|мина минаха премина преминаха преминете преминеш преминат мине престъпи|pass passed cross crossed
+5186|to stretch out, incline, or turn aside|простирам, накланям, обръщам|простря простри протегна наклони преклони|stretch stretched incline
+4672|to find, discover, or meet|намирам, откривам, срещам|намери намериха намерих намеря намериш намерите намерят намира намерен|find found
+1245|to seek, search for, or request|търся, искам, моля|търси търсят търся търсете потърси потърся търсиха търсеше|seek sought
+977|to choose or select|избирам|избра избрах избере избрали избран избраха избери избрал|choose chose chosen
+7592|to ask, inquire, or request|питам, моля, искам|попита попитаха пита питат питаше попитай поиска поискаха|ask asked inquire enquired
+6030|to answer, respond, or testify|отговарям, откликвам, свидетелствам|отговори отговориха отговорих отговоря отговаря отвърна отвърнаха отзови|answer answered
+5046|to tell, announce, or make known|съобщавам, разказвам, възвестявам|разказа разказаха обади обадиха съобщи съобщиха възвести възвестиха извести|tell told declare
+3789|to write, record, or inscribe|пиша, записвам|написа напиши написал написано написан писано пише пишат записа запиши|write wrote written
+2142|to remember, recall, or mention|помня, спомням си, споменавам|помни помнете помня спомни спомня спомена спомних|remember remembered
+7911|to forget or neglect|забравям, пренебрегвам|забрави забравя забравяй забравиха забравили забравяйте|forget forgotten forgot
+995|to understand or discern|разбирам, различавам, проумявам|разбере разбират разбирам разбрах разумея разумеят разумей|understand understood
+2450|wise, skillful, or a sage|мъдър, изкусен, мъдрец|мъдър мъдрия мъдрият мъдри мъдрите мъдрец мъдреци мъдреците|wise
+1847|knowledge or understanding|знание, познание, разум|знание знанието познание познанието разум разумът|knowledge understanding
+6098|counsel, advice, or plan|съвет, намерение, замисъл|съвет съвета съветът съвети намерение|counsel advice
+2388|to be strong, strengthen, or take hold|укрепвам, засилвам, хващам здраво|укрепи укрепиха укрепя закрепи засили усили хвана|strengthen strengthened strong
+5797|strength, power, or might|сила, мощ, крепост|сила силата мощ крепост|strength might
+3581|strength, power, or ability|сила, мощ, способност|сила сили силите силата мощ|strength power might
+1368|mighty, powerful, or a warrior|силен, могъщ, воин|силен силни силните силният могъщ юнак юнаци|mighty warrior
+2421|to live, keep alive, or revive|живея, запазвам жив, съживявам|живее живееш живея живеят живеете живя живи жив оживя оживее съживи|live lived alive
+8130|to hate or be hostile to|мразя, ненавиждам|мразят мрази мразя намрази ненавижда|hate hated
+1058|to weep, cry, or mourn|плача, ридая|плака плакаха плаче плачат плачеше заплака заплакаха|weep wept
+5800|to leave, abandon, or forsake|оставям, изоставям, напускам|остави оставиха оставих оставя оставяй напусна напуснаха|leave left forsake forsaken
+7901|to lie down, rest, or sleep|лягам, лежа, почивам|легна лежи лежеше легне спа заспа|lie lay slept
+5117|to rest, settle, or give rest|почивам, установявам се, давам покой|почина почива успокои покой|rest rested
+5127|to flee or escape|бягам, спасявам се с бягство|побягна побягнаха избяга избягаха бяга бягат|flee fled
+622|to gather, collect, or bring together|събирам, прибирам|събра събраха събере събери съберете събират прибра|gather gathered
+5221|to strike, wound, or defeat|удрям, поразявам, побеждавам|порази поразиха поразих поразя удари уби убиха|smite smote struck slain
+2026|to kill or slay|убивам, погубвам|уби убиха убия убият убил убит убити погуби|kill killed slew slay
+3772|to cut, cut off, or make a covenant|режа, отсичам, сключвам завет|отсече отряза изтреби изтребен сключи сключих|cut
+4427|to reign or make someone king|царувам, възцарявам се|царува царуваше царуваха възцари възцариха|reign reigned
+7227|many, much, great, or chief|много, голям, главен|много мнозина многобройни голяма многочислени|many much
+6310|mouth, opening, or speech|уста, отвор, реч|уста устата устните|mouth
+8193|lip, language, or edge|устна, език, край|устна устни устните език езика|lips lip language
+3956|tongue, language, or speech|език, реч|език езика езикът езици езиците|tongue tongues language
+7272|foot or leg|крак, стъпало|крак крака нога нозете нозе краката|foot feet
+241|ear or hearing|ухо, слух|ухо ухото уши ушите слух|ear ears
+2220|arm, strength, or might|мишца, ръка, сила|мишца мишцата мишци мишците|arm arms
+6106|bone, body, or very substance|кост, тяло, същина|кост кости костите костта|bone bones
