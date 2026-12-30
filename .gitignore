@@ -1,7 +1,7 @@
 .cache/
 /.claude/
 /mocks/
-.impeccable/hook.cache.json
+/.impeccable/
 __pycache__/
 .DS_Store
 Thumbs.db
