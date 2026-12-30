@@ -7,6 +7,7 @@ import subprocess
 from difflib import SequenceMatcher
 
 from import_bibles import CACHE, DATA, ROOT, NAMES, CODES, write
+from synodal import psalm_spans
 
 OUT = ROOT / "docs" / "hebrew"
 TABLE = "https://bereanbible.com/bsb_tables.tsv"
@@ -85,11 +86,11 @@ def source(url, file):
     return dest
 
 
-def vocabulary():
+def glossary(file):
     extra = {}
     bulgarian = defaultdict(set)
     english = defaultdict(set)
-    for line in (ROOT / "scripts/hebrew-glosses.txt").read_text("utf8").splitlines():
+    for line in (ROOT / "scripts" / file).read_text("utf8").splitlines():
         if not line or line.startswith("#"):
             continue
         key, en, bg, forms, *aliases = line.split("|")
@@ -100,7 +101,11 @@ def vocabulary():
             bulgarian[token].add(n)
         for token in " ".join(aliases).split():
             english[token].add(n)
+    return extra, bulgarian, english
 
+
+def vocabulary():
+    extra, bulgarian, english = glossary("hebrew-glosses.txt")
     # Use only the TBESH headwords, transliterations and Tyndale short glosses.
     # The long third-party definitions are intentionally excluded.
     variants = defaultdict(list)
@@ -149,7 +154,7 @@ def tokens(text):
     return TOKEN.findall((text or "").replace("’", "'"))
 
 
-def english_index(verse, phrases, terms, counts):
+def english_index(verse, phrases, terms, counts, senses=SENSES, direct=DIRECT, be=1961):
     # Compare words after dropping markup. Never move an alignment over a text edit.
     source_words, ids = [], []
     for phrase, strong in phrases:
@@ -158,11 +163,11 @@ def english_index(verse, phrases, terms, counts):
         for word in tokens(phrase):
             term = word.lower()
             source_words.append(term)
-            valid = (strong in terms and strong != 853 and term not in supplied
+            valid = (strong in terms and term not in supplied
                      and not (strong == 2617 and term == "loving" and "devotion" in phrase)
-                     and (term not in IGNORE or term in DIRECT.get(strong, ()))
-                     and not term.isdigit() and (term not in BE or strong == 1961))
-            if valid and (strong not in SENSES or re.fullmatch(SENSES[strong], term.removesuffix("'s"))):
+                     and (term not in IGNORE or term in direct.get(strong, ()))
+                     and not term.isdigit() and (term not in BE or strong == be))
+            if valid and (strong not in senses or re.fullmatch(senses[strong], term.removesuffix("'s"))):
                 candidates.append((counts[strong, term], len(ids)))
             ids.append(0)
         # If several English words translate a single source word, mark only a
@@ -218,20 +223,12 @@ def bulgarian_index(verse, candidates, bulgarian):
     return result
 
 
-def bg_reference(code, chapter, verse, book, bsb):
-    # The Synodal Psalter numbers some superscriptions and splits/joins certain Psalms.
-    # Skip split and merged Psalms rather than mapping by approximate verse number.
+def bg_references(code, book, bsb):
     if code == "PSA":
-        if chapter in (9, 113, 114, 115, 146, 147, 151):
-            return None
-        src = chapter + (1 if 10 <= chapter <= 112 or 116 <= chapter <= 145 else 0)
-        offset = len(book[chapter-1]["verses"]) - len(bsb[src-1]["verses"])
-        if offset not in (0, 1, 2) or verse <= offset:
-            return None
-        return src, verse - offset
-    if chapter > len(bsb) or len(book[chapter-1]["verses"]) != len(bsb[chapter-1]["verses"]):
-        return None
-    return chapter, verse
+        return {(c, v+i): (ec, ev+i) for c, v, ec, ev, length in psalm_spans(book, bsb)
+                if v and ev for i in range(length)}
+    return {(c, v): (c, v) for c, (bg, en) in enumerate(zip(book, bsb), 1)
+            if len(bg["verses"]) == len(en["verses"]) for v in range(1, len(bg["verses"])+1)}
 
 
 def collect():
@@ -261,6 +258,7 @@ def collect():
 
 def main(check):
     terms, bg, english = vocabulary()
+    terms.pop(853, None)  # The object marker is never translated.
     used = Counter()
     matched = Counter()
     codes = []
@@ -277,6 +275,8 @@ def main(check):
                    for key, phrases in blocks.items()}
         for edition in ("BSB", "WEB", "ASV", "BG"):
             book = json.loads((DATA / edition / (code + ".json")).read_bytes())
+            if edition == "BG":
+                references = bg_references(code, book, bsb)
             output = []
             for c, chapter in enumerate(book, 1):
                 rows = []
@@ -287,7 +287,7 @@ def main(check):
                         indexes[c, v] = ids.copy()
                         sources.setdefault((c, v), set()).update(ids)
                     elif edition == "BG":
-                        key = bg_reference(code, c, v, book, bsb)
+                        key = references.get((c, v))
                         ids = bulgarian_index(verse, sources.get(key, set()), bg)
                     elif (c, v) in indexes:
                         ids = other_english(verse, bsb[c-1]["verses"][v-1], indexes[c, v],

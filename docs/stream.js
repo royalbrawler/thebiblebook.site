@@ -1,11 +1,12 @@
-import { adjacent, count, getBook } from './library.js'
+import { adjacent, count, getBook, psalmPairs } from './library.js'
 
 export async function fetchChapter(ref) {
   const { e, b, c, alt } = ref
   const [book, other] = await Promise.all([
     getBook(e, b), alt && count(alt, b) >= c ? getBook(alt, b) : null
   ])
-  return { ref, primary:book[c-1], secondary:other?.[c-1] }
+  const pairs = other && psalmPairs(ref, alt)
+  return { ref, primary:book[c-1], secondary:other?.[(pairs ? pairs[0][1] : c) - 1], pairs, other }
 }
 
 // Each direct navigation starts its own stream. Discard results from any stream

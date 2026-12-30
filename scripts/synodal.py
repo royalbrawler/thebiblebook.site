@@ -22,6 +22,40 @@ NAMES = dict(zip(ORDER, (
 ).split("|"), strict=True))
 
 
+def psalm_spans(bg, english):
+    """Runs of corresponding verses, with 0 for an unpaired heading or verse.
+
+    Chapter divisions follow https://www.oca.org/liturgics/outlines/septuagint-numbering-psalms
+    The Synodal text also numbers some superscriptions and joins three verse pairs.
+    """
+    split = {
+        9: [(9, 1, 20), (10, 1, 18)], 113: [(114, 1, 8), (115, 1, 18)],
+        114: [(116, 1, 9)], 115: [(116, 10, 10)],
+        146: [(147, 1, 11)], 147: [(147, 12, 9)],
+    }
+    for c, chapter in enumerate(bg, 1):
+        if c > len(english):
+            continue
+        en = c + int(10 <= c <= 112 or 116 <= c <= 145)
+        runs = split.get(c, [(en, 1, len(english[en-1]["verses"]))])
+        joined = {12: 6, 86: 2, 89: 6}.get(c)
+        heading = len(chapter["verses"]) - sum(n for _, _, n in runs) + bool(joined)
+        assert 0 <= heading <= 2, c
+        if heading:
+            yield c, 1, en, 0, heading
+        v = 1 + heading
+        for ec, ev, length in runs:
+            if joined:
+                yield c, v, ec, ev, joined - 1
+                yield c, 0, ec, joined, 1
+                v += joined - 1
+                ev += joined
+                length -= joined
+            if length:
+                yield c, v, ec, ev, length
+                v += length
+
+
 def parse_chapter(code, number, title, rows):
     chapter = {}
     prefix = title.partition(". ")[2] if number != 151 else title

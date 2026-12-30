@@ -1,4 +1,4 @@
-"""Rebuild the static book files from eBible.org and Chitanka. Requires Python 3.10+ and curl."""
+"""Rebuild the static book files from eBible.org, Chitanka and the Berean tables. Requires Python 3.10+ and curl."""
 import argparse
 import json
 import subprocess
@@ -147,6 +147,8 @@ def main():
 
     for edition, name, source, expected in EDITIONS:
         books = read_edition(source, expected, args.refresh)
+        if edition == "WEB":
+            english_psalms = books["PSA"]
         publish(edition, name, f"https://ebible.org/{source}/copyright.htm", books, expected)
 
     archive_path = CACHE / "syn.zip"
@@ -154,6 +156,10 @@ def main():
     books = synodal.read_synodal(archive_path)
     assert sum(len(c["verses"]) for b in books.values() for c in b) == 37084
     publish("BG", "Библия — Синодално издание", synodal.URL, books, 37084)
+    catalog["psalms"] = list(synodal.psalm_spans(books["PSA"], english_psalms))
+
+    from import_greek import SOURCE, read_greek  # Imports this module.
+    publish("GRK", "Ἡ Καινὴ Διαθήκη", SOURCE, read_greek()[0], 7941)
     catalog["bg"] = synodal.NAMES
     write(DATA / "catalog.json", catalog, args.check)
 

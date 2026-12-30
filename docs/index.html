@@ -3,11 +3,39 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Read, search and compare the Old and New Testaments in the Berean Standard Bible, World English Bible and American Standard Version.">
+  <meta name="description" content="Read, search and compare the Bible in English, Bulgarian and New Testament Greek, with Hebrew and Greek word meanings. Библията на български.">
   <title>Holy Bible</title>
   <link rel="icon" href="assets/book.svg" type="image/svg+xml">
   <link rel="preload" href="assets/source-serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/valley.webp" as="image">
+  <script>
+    // Before the first paint, so that the banner does not jump and an unused picture is not loaded.
+    (function (root) {
+      var saved = {}, last
+      try {
+        saved = JSON.parse(localStorage.getItem('bible.settings')) || {}
+        last = localStorage.getItem('bible.background')
+      } catch (error) { /* Use the defaults. */ }
+      var moving = ['lamp', 'roots', 'terrain'], pick = saved.background
+      if (pick !== 'still' && moving.indexOf(pick) < 0) {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          pick = 'still'
+        } else {
+          moving = moving.filter(function (name) { return name !== last })
+          pick = moving[Math.floor(Math.random() * moving.length)]
+          try { localStorage.setItem('bible.background', pick) } catch (error) { /* Repeats are harmless. */ }
+        }
+      }
+      root.dataset.bg = pick
+      root.dataset.theme = saved.theme || 'light'
+      if (pick === 'still' || pick === 'lamp') {
+        var picture = document.createElement('link')
+        picture.rel = 'preload'
+        picture.as = 'image'
+        picture.href = 'assets/valley.webp'
+        document.head.append(picture)
+      }
+    })(document.documentElement)
+  </script>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -25,7 +53,7 @@
         <svg><use href="assets/icons.svg#search"/></svg><span>Search the Bible</span><kbd>/</kbd>
       </button>
       <div class="preferences">
-        <button id="language" title="Българска православна Библия" aria-label="Българска православна Библия"><svg><use href="assets/icons.svg#globe"/></svg><span>BG</span></button>
+        <button id="language" title="Language" aria-label="Language" aria-haspopup="dialog"><svg><use href="assets/icons.svg#globe"/></svg><span>EN</span></button>
         <button id="type" class="icon" title="Reading settings" aria-label="Reading settings">Aa</button>
         <button id="theme" class="icon" title="Dark mode" aria-label="Dark mode"><svg><use href="assets/icons.svg#moon"/></svg></button>
       </div>

@@ -1,13 +1,13 @@
-import { books } from './library.js'
+import { books, parse } from './library.js'
 
 const lookup = new Map()
 const tip = document.querySelector('#definition')
 let active, pinned, timer
 
-function data(path) {
+export function data(path) {
   if (!lookup.has(path)) {
-    lookup.set(path, fetch('hebrew/' + path + '.json').then(response => {
-      if (!response.ok) throw new Error('Hebrew data unavailable')
+    lookup.set(path, fetch(path + '.json').then(response => {
+      if (!response.ok) throw new Error('Word data unavailable')
       return response.json()
     }).catch(error => {
       lookup.delete(path)
@@ -17,12 +17,14 @@ function data(path) {
   return lookup.get(path)
 }
 
-export function hasHebrew({ b, c }) {
-  return b < 39 && !(b === 18 && c === 151) && !(b === 26 && c > 12)
+// The original language with word links for a chapter, also the name of its data folder.
+export function original({ b, c }) {
+  if (b >= 39) return b < 66 ? 'greek' : ''
+  return (b === 18 && c === 151) || (b === 26 && c > 12) ? '' : 'hebrew'
 }
 
 // Keep punctuation and spacing exactly as printed. The index is generated with
-// the corresponding Unicode word pattern in scripts/import_hebrew.py.
+// the corresponding Unicode word pattern in scripts/import_hebrew.py and scripts/import_greek.py.
 function markWords(container, indexes) {
   if (!indexes?.length) return
   const text = container.textContent
@@ -46,15 +48,18 @@ function markWords(container, indexes) {
 }
 
 export async function annotate(section, ref) {
-  if (!hasHebrew(ref)) return
+  const language = original(ref)
+  if (!language) return
+  section.dataset.original = language
   for (const e of [ref.e, ref.alt].filter(Boolean)) {
     const nodes = section.querySelectorAll('.verse[data-edition="' + e + '"] .copy')
     if (!nodes.length) continue
     try {
-      const chapters = await data(e + '/' + books[ref.b].code)
+      const chapters = await data(language + '/' + e + '/' + books[ref.b].code)
       if (!section.isConnected) return
       for (const node of nodes) {
-        markWords(node, chapters[ref.c - 1]?.[Number(node.closest('.verse-row').dataset.v) - 1])
+        const { c, v } = parse(node.closest('.verse').dataset.ref)
+        markWords(node, chapters[c - 1]?.[v - 1])
       }
     } catch {
       // Scripture must remain readable even when the optional index is unavailable.
@@ -89,18 +94,32 @@ async function showWord(word, pin) {
   active = word
   if (pin) pinned = word
   word.classList.add('inspecting')
-  const bg = word.closest('.verse').lang === 'bg'
+  const { lang } = word.closest('.verse')
+  const bg = (lang === 'grc' ? document.documentElement.lang : lang) === 'bg'
+  const language = word.closest('.chapter').dataset.original, greek = language === 'greek'
   let entry
-  try { entry = (await data('terms'))[word.dataset.strong] } catch { /* allow retry */ }
+  try { entry = (await data(language + '/terms'))[word.dataset.strong] } catch { /* allow retry */ }
   if (active !== word || !word.isConnected) return
   const [lemma, latin, meaning, translation] = entry || []
-  tip.querySelector('#term-language').textContent = bg ? 'Иврит' : 'Hebrew'
-  tip.querySelector('#term-code').textContent = 'Strong’s H' + word.dataset.strong
-  tip.querySelector('#lemma').textContent = lemma || ''
+  tip.querySelector('#term-language').textContent = greek ? (bg ? 'Гръцки' : 'Greek') : (bg ? 'Иврит' : 'Hebrew')
+  tip.querySelector('#term-code').textContent = 'Strong’s ' + (greek ? 'G' : 'H') + word.dataset.strong
+  const form = tip.querySelector('#lemma')
+  form.textContent = lemma || ''
+  form.lang = greek ? 'grc' : 'he'
+  form.dir = greek ? 'ltr' : 'rtl'
   tip.querySelector('#latin').textContent = latin || ''
-  tip.querySelector('#gloss').textContent = entry ? (bg ? translation : meaning) :
+  tip.querySelector('#gloss').textContent = entry ? (bg && translation || meaning) :
     (bg ? 'Значението не се зареди. Опитайте отново.' : 'Meaning unavailable. Try again.')
   tip.lang = bg ? 'bg' : 'en'
+  tip.querySelector('#gloss').lang = bg && entry && !translation ? 'en' : tip.lang
+  const tally = tip.querySelector('.tally')
+  if (tally) {
+    const chapter = word.closest('.chapter')
+    const edition = word.closest('.verse').dataset.edition
+    const n = chapter.querySelectorAll(`.verse[data-edition="${edition}"] .word[data-strong="${word.dataset.strong}"]`).length
+    tally.textContent = (bg ? `${n} ${n === 1 ? 'съвпадение' : 'съвпадения'} в главата` :
+      `${n} linked ${n === 1 ? 'word' : 'words'} in this chapter`) + ' · ' + edition
+  }
   tip.hidden = false
   position(word)
   word.setAttribute('aria-describedby', tip.id)

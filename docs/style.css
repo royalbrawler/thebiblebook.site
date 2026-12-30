@@ -125,9 +125,11 @@ kbd { margin-left: auto; font: 13px var(--sans); background: var(--paper); borde
 }
 .hero::before, .hero::after { position: absolute; inset: 0; content: ""; z-index: -1 }
 .hero::before {
-  background: url(assets/valley.webp) 50% 61% / 100% 154% no-repeat;
+  background: 50% 61% / 100% 154% no-repeat;
   filter: saturate(.76);
 }
+/* Browsers download this even when the element is not drawn, so name it only where it is. */
+[data-bg=still] .hero::before, [data-bg=lamp] .hero::before { background-image: url(assets/valley.webp) }
 .hero::after { background: radial-gradient(ellipse 32% 95% at center, #fff5e0b0, #fff6df4a 65%, transparent) }
 [data-theme=dark] .hero { color: var(--ink); background: #16221e }
 [data-theme=dark] .hero::before { opacity: .36; filter: saturate(.58) }
@@ -198,9 +200,15 @@ h1.long { font-size: clamp(39px, 3.7vw, 68px) }
   flex: 1; min-width: 0; cursor: pointer; display: grid; grid-template-columns: 1.48em 1fr;
   position: relative; border-radius: 4px; transition: background .18s, box-shadow .18s;
 }
+/* Source Serif lacks some accented Greek letters. */
+.verse[lang=grc], .result [lang=grc], blockquote[lang=grc] {
+  font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+}
 .verse.saved, .target .verse { background: var(--highlight); box-shadow: 0 0 0 4px var(--highlight) }
 .verse.saved .number { text-decoration: underline; text-underline-offset: .26em }
 .verse .note { grid-column: 2 }
+.verse.unpaired { pointer-events: none }
+.parallel-ref { text-align: center }
 .introduction { margin-bottom: .8em; color: var(--muted) }
 .number {
   font: 650 .62em/1.65 var(--sans); color: var(--gold); align-items: flex-start;
@@ -221,7 +229,7 @@ h1.long { font-size: clamp(39px, 3.7vw, 68px) }
 .chapter-break + .section-title { margin-top: 0 }
 #more:empty { display: none }
 .word { cursor: help; border-radius: 3px; scroll-margin-block: calc(145px + var(--mast)) 44px }
-[data-hints=true] .word {
+[data-hints=true] .verse:not([lang=grc]) .word {
   text-decoration: underline dotted color-mix(in srgb, var(--gold) 58%, transparent);
   text-underline-offset: .21em; text-decoration-thickness: 1px;
 }
@@ -297,6 +305,8 @@ dialog::backdrop { background: #19231b66; backdrop-filter: blur(3px) }
 .entry .result { border: 0 }
 .examples, .options { gap: 8px; flex-wrap: wrap }
 .options button { flex: 1 }
+.options:has(.surprise) button { flex-basis: 40% }
+.options .control.surprise { flex-basis: 100% }
 .serif { font: 530 17px var(--serif) }
 .font-step { font-weight: 550 }
 .font-step span { margin-right: auto }
@@ -353,6 +363,7 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   .column span { display: none }
   .parallel .verse-row { flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 14px }
   .parallel .verse { width: 100%; grid-template-columns: 2.15em 1fr; font-size: .94em }
+  .parallel .verse.unpaired { display: none }
   .parallel .verse .number { display: block; text-align: left; align-self: start }
   .parallel .verse .number::before { content: attr(data-edition); display: block; font-size: .9em; color: var(--green) }
 }
@@ -411,4 +422,77 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   #hebrew, #compare, .actions button { width: 31px }
   #choose, #edition { padding-inline: 7px; font-size: 12px }
   .tabs { font-size: 11px }
+}
+
+/* Moving backgrounds. background.js names the current one on the root element. */
+[data-bg]:not([data-bg=still]) .hero { height: clamp(270px, 44vh, 440px) }
+[data-bg]:not([data-bg=still]) .sprig { display: none }
+[data-bg]:not([data-bg=still]) .eyebrow { text-transform: none; letter-spacing: 0; padding: 0; font: 500 17px var(--serif) }
+[data-bg]:not([data-bg=still]) .eyebrow::before, [data-bg]:not([data-bg=still]) .eyebrow::after { content: none }
+.hero.alive::before, .hero.alive::after,
+[data-bg=roots] .hero::before, [data-bg=roots] .hero::after,
+[data-bg=terrain] .hero::before, [data-bg=terrain] .hero::after { content: none }
+.hero > canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block }
+.hero h1, .hero .eyebrow { transition: color 1.6s }
+
+[data-bg=lamp] .hero { touch-action: pan-y }
+[data-bg=lamp]:not([data-theme=dark]) .eyebrow { color: #543a12 }
+.page-light {
+  position: fixed; z-index: -1; left: -560px; top: -560px; width: 1120px; height: 1120px; border-radius: 50%; pointer-events: none; opacity: 0;
+  transition: transform .5s cubic-bezier(.2, .8, .3, 1), opacity .8s; --hour: .5;
+  background: radial-gradient(closest-side, color-mix(in srgb, #f59a4a calc(var(--hour) * 100%), #a9c4e6), transparent);
+  filter: opacity(.26);
+}
+[data-theme=dark] .page-light { background: radial-gradient(closest-side, #e2a24c, transparent); filter: opacity(.20) }
+[data-theme=dark][data-bg=lamp] h1, [data-theme=dark][data-bg=lamp] .eyebrow { text-shadow: 0 1px 22px #0c1614e6, 0 0 3px #0c161499 }
+
+[data-bg=terrain] .hero { justify-content: flex-start; padding-top: clamp(26px, 5vh, 50px); background: var(--paper) }
+[data-bg=terrain] h1, [data-bg=terrain] .eyebrow { pointer-events: none }
+[data-bg=terrain] h1 { color: var(--green); font-size: clamp(46px, 5.4vw, 92px) }
+[data-bg=terrain] h1.medium { font-size: clamp(36px, 4.6vw, 78px) }
+[data-bg=terrain] h1.long { font-size: clamp(30px, 3.7vw, 64px) }
+.ridge-label {
+  position: absolute; max-width: min(430px, 88%); padding: 8px 13px; border-radius: 10px; pointer-events: none;
+  font: 400 16px/1.4 var(--serif); color: var(--ink); background: var(--paper); box-shadow: 0 0 0 1px var(--outline), 0 8px 24px #1c281f26;
+}
+.ridge-label b { font: 700 12px var(--sans); color: var(--gold); margin-right: 5px }
+
+[data-bg=roots] .hero { background: none; overflow: clip visible }
+[data-bg=roots] h1 { color: var(--green); position: relative }
+[data-bg=roots] .tools-wrap { background: none; pointer-events: none }
+[data-bg=roots] .tools, [data-bg=roots] #columns { background: var(--paper); pointer-events: auto }
+.root-field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none }
+.giant {
+  position: absolute; left: 50%; top: 47%; translate: -50% -50%; z-index: -1; white-space: nowrap; pointer-events: none;
+  font: 400 clamp(150px, 21vw, 310px)/1 "Times New Roman", serif; color: color-mix(in srgb, var(--gold) 17%, transparent);
+}
+.opening { font: 400 17px/1.4 var(--serif); color: var(--muted); position: relative; padding: 0 20px; text-align: center }
+.opening b { font-weight: 600; color: var(--gold) }
+.word.kin { background: var(--highlight); box-shadow: 0 0 0 2px var(--highlight) }
+.tally { font: 500 13px var(--sans); color: var(--gold); margin-top: 8px }
+.root-card {
+  position: fixed; z-index: 8; width: max-content; max-width: 240px; padding: 12px 17px 14px; border-radius: 13px; pointer-events: none;
+  background: var(--paper); box-shadow: 0 0 0 1px var(--outline), 0 10px 30px #1c281f2e; display: grid; gap: 1px;
+}
+.root-card { overflow-wrap: anywhere }
+.root-card strong { font: 500 34px/1.35 "Times New Roman", serif; color: var(--green) }
+.root-card em { font: italic 500 17px var(--serif); color: var(--green) }
+.root-card p { font-size: 15px; line-height: 1.4 }
+.root-card small { font-size: 13px; color: var(--gold); font-weight: 500; margin-top: 5px }
+@keyframes arrive { from { background: var(--highlight); box-shadow: 0 0 0 6px var(--highlight) } }
+.arrive { animation: arrive 1.8s ease-out; border-radius: 4px }
+
+@media (max-width: 760px) {
+  [data-bg]:not([data-bg=still]) .hero { height: 250px }
+  [data-bg=terrain] .hero { padding-top: 20px }
+  [data-bg=terrain] h1 { margin-top: 5px }
+  .opening { font-size: 15px; max-width: 320px }
+}
+@media (max-width: 1176px) {
+  [data-bg=roots] .hero { background: radial-gradient(ellipse at center, var(--paper) 10%, transparent 90%) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrive { animation: none }
+  .page-light { display: none }
+  .hero h1, .hero .eyebrow { transition: none }
 }

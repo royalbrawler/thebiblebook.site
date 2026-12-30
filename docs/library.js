@@ -1,9 +1,11 @@
 // All paths are relative so the same files work at / and /repository/.
 export let books, editions
+let psalms
 export async function init() {
-  const response = await fetch('data/catalog.json')
+  const response = await fetch('data/catalog.json', { cache: 'no-cache' })
   if (!response.ok) throw new Error('Bible catalog unavailable')
   const catalog = await response.json()
+  psalms = catalog.psalms
   editions = catalog.editions
   books = catalog.books.map((book, b) => ({
     ...book, b, bg: catalog.bg[book.code], slug: book.name.toLowerCase().replaceAll(' ', '-').replace(/[()]/g, '')
@@ -14,8 +16,32 @@ export async function init() {
 }
 
 export const count = (e, b) => editions[e].counts[books[b].code] || 0
-export const name = (e, b) => e === 'BG' ? books[b].bg : books[b].name
+// The Greek edition uses the names in the interface's language.
+export const name = (e, b) => e === 'BG' || (e === 'GRK' && document.documentElement.lang === 'bg') ? books[b].bg : books[b].name
 export const isNew = b => b >= 39 && b < 66
+
+// Each run records the Synodal chapter and verse, English chapter and verse,
+// and length. A zero verse reserves space for a separately numbered line.
+export function psalmPairs({ e, b, c }, other) {
+  if (books[b].code !== 'PSA' || !other || (e === 'BG') === (other === 'BG')) return
+  const rows = []
+  for (const [bg, bv, en, ev, length] of psalms) {
+    const [chapter, first, alt, second] = e === 'BG' ? [bg, bv, en, ev] : [en, ev, bg, bv]
+    if (chapter !== c) continue
+    for (let i = 0; i < length; i++) rows.push([first && first + i, alt, second && second + i])
+  }
+  return rows
+}
+
+export function translated(ref, e) {
+  const rows = psalmPairs(ref, e)
+  if (!rows) return { ...ref, e }
+  const match = rows.findIndex(([v]) => v === ref.v && v)
+  const [, c, v] = rows[Math.max(0, match)]
+  // The second half of a merged Psalm starts partway through its counterpart.
+  const target = match < 0 ? (v > 1 ? v : 0) : v || rows[match - 1]?.[2] || 0
+  return { ...ref, e, c, v: target }
+}
 
 const cache = new Map()
 export function getBook(e, b) {
@@ -95,8 +121,11 @@ export function reference(text, e) {
   return { b, c, v, invalid: c < 1 || c > count(e, b) || (match[3] && !v) }
 }
 
+// Greek matches without accents. Every replacement keeps the length, so that a
+// position in the result is the same position in the text.
 export function normalize(text) {
   return text.toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[\u0370-\u03ff\u1f00-\u1fff]/g, letter => letter.normalize('NFD')[0]).replaceAll('ς', 'σ')
 }
 
 // Bound concurrent downloads. A direct reference never needs this full-text scan.

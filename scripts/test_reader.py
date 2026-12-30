@@ -31,13 +31,20 @@ def verify_files():
     assert (SITE / "CNAME").read_text("ascii").splitlines() == ["thebiblebook.site"]
     catalog = json.loads((SITE / "data/catalog.json").read_bytes())
     counts = {"BG": (77,1361,37084), "WEB": (80,1402,38029),
-              "ASV": (66,1189,31086), "BSB": (66,1189,31086)}
+              "ASV": (66,1189,31086), "BSB": (66,1189,31086), "GRK": (27,260,7941)}
     for key, expected in counts.items():
         edition = catalog["editions"][key]
         verses = chapters = 0
         for code, count in edition["counts"].items():
             book = json.loads((SITE / "data" / key / (code + ".json")).read_bytes())
             assert len(book) == count
+            if code == "PSA":
+                # Each side must retain every original verse in order, even in split Psalms.
+                j = 0 if key == "BG" else 2
+                mapped = [(row[j], row[j+1]+i) for row in catalog["psalms"]
+                          if row[j] <= count and row[j+1] for i in range(row[4])]
+                assert mapped == [(c, v) for c, ch in enumerate(book, 1)
+                                  for v in range(1, len(ch["verses"])+1)], key
             for chapter in book:
                 chapters += 1
                 assert 1 <= len(chapter["verses"]) <= 176
@@ -45,21 +52,146 @@ def verify_files():
                 verses += sum(bool(text) for text in chapter["verses"])
         assert (len(edition["counts"]), chapters, verses) == expected
     print("Validated every book and chapter in the published files.")
-    lexicon = json.loads((SITE / 'hebrew/terms.json').read_bytes())
+    lexicons = {k: json.loads((SITE / k / 'terms.json').read_bytes()) for k in ("hebrew", "greek")}
+    assert lexicons["greek"]["1812"][2] == "six hundred"
+    assert lexicons["greek"]["3755"][2] == "until"
     words = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
-    for book in catalog["books"][:39]:
+    for i, book in enumerate(catalog["books"][:66]):
+        language = "hebrew" if i < 39 else "greek"
+        lexicon = lexicons[language]
         for edition in counts:
+            if edition == "GRK" and i < 39:
+                continue
             path = Path(edition) / (book["code"] + ".json")
-            indexes = json.loads((SITE / 'hebrew' / path).read_bytes())
+            indexes = json.loads((SITE / language / path).read_bytes())
             text = json.loads((SITE / 'data' / path).read_bytes())
             for chapter, refs in zip(text, indexes, strict=True):
                 for verse, keys in zip(chapter["verses"], refs, strict=True):
                     assert len(keys) <= len(words.findall(verse or "")), (path, verse)
+                    if edition == "GRK":
+                        assert len(keys) == len(words.findall(verse or "")) and all(keys), (path, verse)
+                if language == "greek":
+                    assert any(any(keys) for keys in refs), (path, "chapter without links")
+                for keys in refs:
                     for key in keys:
                         if key:
                             entry = lexicon[str(key)]
                             assert all(entry) and len(entry) >= (4 if edition == "BG" else 3)
-    print("Validated the Hebrew indexes for all four editions.")
+    print("Validated the Hebrew and Greek indexes for all editions.")
+
+
+def choose_language(page, name):
+    page.click("#language")
+    page.locator(".translation").filter(has_text=name).click()
+
+
+def fixed_background(page, name="still"):
+    """Keep one background, so that a random one cannot change the result."""
+    page.add_init_script("localStorage.getItem('bible.settings') || localStorage.setItem('bible.settings', "
+                         f"JSON.stringify({{background: '{name}'}}))")
+    return page
+
+
+def run_backgrounds(page, url):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: message.type == "error" and errors.append(message.text))
+    current = lambda: page.evaluate("document.documentElement.dataset.bg")
+    added = page.locator("canvas, .page-light, .ridge-label, .giant, .opening, .root-card, .tally")
+    page.goto(url + "#BSB/john/1", wait_until="networkidle")
+    seen = []
+    for _ in range(5):
+        page.reload()
+        expect(page.locator("#verse-1")).to_be_visible()
+        page.wait_for_timeout(300)
+        seen.append(current())
+        picture = page.evaluate("performance.getEntriesByType('resource').some(file => file.name.endsWith('valley.webp'))")
+        assert picture == (seen[-1] == "lamp"), seen  # 434 KB that the others never show.
+    assert set(seen) <= {"lamp", "roots", "terrain"} and all(a != b for a, b in zip(seen, seen[1:])), seen
+
+    page.click("#type")
+    # Each background replaces everything the previous one added.
+    pieces = {"lamp": 2, "roots": 5, "terrain": 2, "still": 0}
+    for name in ("still", "terrain", "roots", "lamp", "still", "roots"):
+        page.click(f"dialog .control.{name}")
+        expect(page.locator(f"dialog .control.{name}")).to_have_attribute("aria-pressed", "true")
+        expect(added).to_have_count(pieces[name])
+        assert current() == name
+    for name in ("lamp", "terrain", "roots", "terrain"):  # Faster than they load.
+        page.locator(f"dialog .control.{name}").evaluate("button => button.click()")
+    page.wait_for_timeout(600)
+    expect(added).to_have_count(pieces["terrain"])
+    page.reload()
+    expect(added).to_have_count(pieces["terrain"])
+    assert current() == "terrain"
+    page.click("#compare")
+    expect(page).to_have_url(url + "#BSB+WEB/john/1")
+    page.wait_for_timeout(1500)
+    # A tap arrives without any hovering before it.
+    page.locator(".hero").dispatch_event("click", {"clientX": 300, "clientY": 380})
+    expect(page).to_have_url(re.compile(r"#BSB\+WEB/john/1/\d+$"))
+
+    page.goto(url + "#GRK+BSB/john/1")
+    page.click("#type")
+    page.click("dialog .control.roots")
+    page.click("#close")
+    expect(page.locator(".opening b")).to_have_text("en")
+    for edition, key in [("GRK", 3588), ("BSB", 3056)]:
+        selector = f'.verse[data-edition="{edition}"] [data-strong="{key}"]'
+        page.locator("#verse-1 " + selector).first.click()
+        count = page.locator(".chapter:first-child " + selector).count()
+        expect(page.locator("#definition .tally")).to_have_text(f"{count} linked words in this chapter · {edition}")
+        page.keyboard.press("Escape")
+
+    # A blocked background leaves the ordinary picture and a working reader.
+    assert not errors, errors
+    page.route("**/backgrounds/roots.js", lambda route: route.abort())
+    page.reload()
+    page.wait_for_function("document.documentElement.dataset.bg === 'still'")
+    expect(added).to_have_count(0)
+    expect(page.locator("#verse-1")).to_be_visible()
+    print("Backgrounds: random choice, live switching, saved choice and fallback passed.")
+
+
+def run_psalms(page, url):
+    page.set_default_timeout(6000)
+    find = page.locator
+    page.goto(url + "#BSB+BG/psalms/23/1", wait_until="networkidle")
+    expect(find(".parallel-ref").first).to_have_text("Psalms 23 · Псалтир 22")
+    expect(find('#verse-1 [data-edition=BG] [data-strong="7462"]')).to_have_count(1)
+    page.click("#verse-1 [lang=bg] .number")
+    expect(find("#dialog-title")).to_have_text("Псалтир 22:1 · BG")
+    page.click("#close")
+    choose_language(page, "Български")
+    expect(page).to_have_url(url + "#BG+BSB/psalms/22/1")
+    for source, verse, dest in [("BG+BSB/psalms/9", 22, "#BSB/psalms/10/1"),
+                                ("BG+WEB/psalms/50", 3, "#WEB/psalms/51/1"),
+                                ("ASV+BG/psalms/116", 10, "#BG/psalms/115/1"),
+                                ("BG+WEB/psalms/147", 1, "#WEB/psalms/147/12")]:
+        page.goto(url + "#" + source)
+        expect(find(f"#verse-{verse} .verse").last).to_have_attribute("data-ref", dest)
+    page.goto(url + "#BG/psalms/113/9")
+    expect(find(".target")).to_have_id("verse-9")
+    choose_language(page, "English")
+    expect(page).to_have_url(url + "#ASV/psalms/115/1")
+    page.goto(url + "#BG/psalms/115")
+    expect(find("#title")).to_have_text("Псалтир 115")
+    choose_language(page, "English")
+    expect(page).to_have_url(url + "#ASV/psalms/116/10")
+    print("Psalm comparisons, verse links, numbering and language switching passed.")
+
+
+def run_recovery(page, url):
+    page.emulate_media(reduced_motion="reduce")
+    page.add_init_script("""localStorage.setItem('bible.history', '{}')
+                            localStorage.setItem('bible.bookmarks', '[null]')""")
+    page.goto(url, wait_until="networkidle")
+    expect(page.locator("html")).to_have_attribute("data-bg", "still")
+    expect(page.locator("#verse-1")).to_be_visible()
+    page.click("#save")
+    page.click("#bookmarks")
+    expect(page.locator(".entry")).to_contain_text("Genesis 1")
+    print("Reduced motion and recovery from damaged local data passed.")
 
 
 def run(page, url):
@@ -96,7 +228,7 @@ def run(page, url):
         if (adjacent(last,1)) return false
       }
       return total
-    }""") == 5141
+    }""") == 5401
     expect(find("[data-step], .chapter-nav")).to_have_count(0)
     word = find('#verse-1 [data-strong="430"]')
     word.hover()
@@ -150,8 +282,14 @@ def run(page, url):
     page.get_by_text("John", exact=True).click()
     find(".chapters button").nth(2).click()
     expect(title).to_have_text("John 3")
-    expect(find('#hebrew')).to_be_hidden()
-    expect(find('.word')).to_have_count(0)
+    expect(find('#hebrew span')).to_have_text('Greek')
+    word = find('#verse-16 [data-strong="25"]')
+    word.scroll_into_view_if_needed()  # Scrolling closes the definition.
+    page.wait_for_timeout(200)
+    word.hover()
+    expect(find('#lemma')).to_have_text('ἀγαπάω')
+    expect(find('#term-code')).to_have_text('Strong’s G25')
+    page.keyboard.press('Escape')
     click("#verse-16 .number")
     click("dialog .action")
     expect(find("#verse-16 .verse")).to_have_class("verse saved")
@@ -170,7 +308,7 @@ def run(page, url):
     click("#share")
     expect(find("#panel")).to_contain_text(url + "#BSB/john/3")
     click("#close")
-    click("#language")
+    choose_language(page, "Български")
     expect(title).to_have_text("Иоан 3")
     expect(find("#verse-16")).to_contain_text("Бог")
     click("#choose")
@@ -195,7 +333,7 @@ def run(page, url):
     click('#verse-1 [data-strong="1254"]')
     expect(find('#gloss')).to_contain_text('сътворявам')
     page.keyboard.press('Escape')
-    click("#language")
+    choose_language(page, "English")
     expect(title).to_have_text("Genesis 1")
     click("#choose")
     page.get_by_text("Deuterocanon", exact=True).click()
@@ -255,6 +393,70 @@ def run(page, url):
     print("Reader, deep links, navigation, comparison, settings, search and bookmarks passed.")
 
 
+def run_greek(page, url):
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    page.set_default_timeout(6000)
+    find, click = page.locator, page.click
+    page.goto(url + "#BSB/genesis/1", wait_until="networkidle")
+    click("#edition")
+    expect(find(".translation").filter(has_text="GRK")).to_contain_text("Opens at Matthew 1")
+    find(".translation").filter(has_text="GRK").click()
+    expect(find("#title")).to_have_text("Matthew 1")
+    click("#choose")
+    expect(find(".grid button")).to_have_count(27)
+    page.get_by_text("John", exact=True).click()
+    find(".chapters button").first.click()
+    expect(find("#verse-1 .copy")).to_have_text("Ἐν ἀρχῇ ἦν ὁ Λόγος καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν καὶ Θεὸς ἦν ὁ Λόγος")
+    expect(find("#verse-1 .word")).to_have_count(17)
+    find('#verse-1 [data-strong="3056"]').first.click()
+    expect(find("#lemma")).to_have_text("λόγος")
+    expect(find("#lemma")).to_have_attribute("dir", "ltr")
+    expect(find("#gloss")).to_contain_text("word")
+    page.keyboard.press("Escape")
+    click("#search")
+    page.fill("input", "λογοσ ην")  # No accents or final sigma.
+    page.press("input", "Enter")
+    expect(find(".result").first).to_contain_text("John 1:1", timeout=20000)
+    expect(find(".result mark").first).to_have_text("Λόγος ἦν")
+    expect(find(".result span").first).to_have_attribute("lang", "grc")  # Selects a font with every accent.
+    click("#close")
+    choose_language(page, "Български")
+    expect(find("#title")).to_have_text("Иоан 1")
+    click('#verse-1 [data-strong="3056"] >> nth=0')
+    expect(find("#term-language")).to_have_text("Гръцки")
+    expect(find("#gloss")).to_contain_text("слово")
+    choose_language(page, "Ἑλληνική")  # A Bulgarian reader keeps the Bulgarian interface.
+    expect(page).to_have_url(url + "#GRK/john/1")
+    expect(find("#title")).to_have_text("Иоан 1")
+    expect(find("#language span")).to_have_text("GR")
+    page.reload(wait_until="networkidle")
+    expect(find("#title")).to_have_text("Иоан 1")
+    click("#compare")
+    expect(page).to_have_url(url + "#GRK+BG/john/1")
+    choose_language(page, "English")
+    expect(page).to_have_url(url + "#BSB+BG/john/1")
+    click("#compare")
+    expect(page).to_have_url(url + "#BSB/john/1")
+    page.goto(url + "#BG+GRK/john/1")
+    click('#verse-1 [lang=grc] [data-strong="2316"] >> nth=0')
+    expect(find("#gloss")).to_have_text("Бог, бог")
+    page.goto(url + "#GRK/matthew/17/21")  # Later manuscripts only.
+    expect(find("#verse-20")).to_be_visible()
+    expect(page).to_have_url(url + "#GRK/matthew/17")
+    expect(find("#verse-21")).to_have_count(0)
+    page.goto(url + "#GRK/revelation/22")
+    expect(find("#title")).to_have_text("Откровение 22")
+    click(".brand")
+    expect(find("#title")).to_have_text("Матей 1")
+    for width in [320, 390, 1440]:
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    assert not errors, errors
+    print("Greek edition, word meanings, accent-free search and comparison passed.")
+
+
 def run_touch(page, url):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -307,8 +509,12 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(headless=True)
         try:
             url = f"http://127.0.0.1:{server.server_port}/web_bible/"
-            run(browser.new_page(), url)
-            run_touch(browser.new_page(viewport={"width":390, "height":810}, is_mobile=True, has_touch=True), url)
+            run(fixed_background(browser.new_page()), url)
+            run_greek(fixed_background(browser.new_page()), url)
+            run_psalms(fixed_background(browser.new_page()), url)
+            run_recovery(browser.new_page(), url)
+            run_touch(fixed_background(browser.new_page(viewport={"width":390, "height":810}, is_mobile=True, has_touch=True)), url)
+            run_backgrounds(browser.new_page(), url)
         finally:
             browser.close()
             server.shutdown()
