@@ -247,7 +247,7 @@ function updateTools() {
 }
 function updateChooserLabel() {
   const stuck = $('.hero').getBoundingClientRect().bottom <= Math.max(0, $('.masthead').getBoundingClientRect().bottom)
-  const normal = window.innerWidth < 355 ? t('Books','Книги') : t('Books & Chapters','Книги и глави')
+  const normal = window.innerWidth <= 460 ? t('Books','Книги') : t('Books & Chapters','Книги и глави')
   const text = stuck ? label({ ...current, v: 0 }) : normal
   if ($('#choose span').textContent !== text) $('#choose span').textContent = text
 }

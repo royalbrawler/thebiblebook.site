@@ -71,6 +71,9 @@ void main() {
   float fall = exp(-dist * dist * 9. / flame) + .22 * exp(-dist * 2.4);
   vec3 dark = dim + c * vec3(1.18, .84, .47) * fall * (1. - .7 * hush);
   dark += glint * (fall * vec3(1.6, 1.1, .5) + .16);
+  // Compress bright highlights behind the title without flattening the landscape.
+  float title = ramp(.52, .10, length((v - vec2(.5, .46)) * vec2(max(.6, a * .24), 1.)));
+  dark /= 1. + title * 2.4 * max(0., dot(dark, vec3(.3, .55, .15)) - .14);
 
   c = mix(day, dark, night);
   float dusk = 4. * night * (1. - night);
@@ -126,19 +129,13 @@ export function create({ hero, signal }) {
 
   const lamp = { x: .3, y: .62 }, gust = { x: 0, y: 0 }
   let aim = null, touched = -1e9, night
-  // The whole page counts: while you read, the light sits at the foot of the picture and follows you.
-  const glow = document.createElement('div')
-  glow.className = 'page-light'
-  document.body.prepend(glow)
-  until(signal, () => glow.remove())
-  addEventListener('pointermove', event => {
+  // Keep the interactive lighting inside the landscape.
+  hero.addEventListener('pointermove', event => {
     const box = hero.getBoundingClientRect()
-    aim = { x: (event.clientX - box.left) / box.width, y: Math.min(1.04, (event.clientY - box.top) / box.height) }
+    aim = { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height }
     touched = performance.now()
-    glow.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`
-    glow.style.setProperty('--hour', clamp(aim.x).toFixed(3))
-    glow.style.opacity = dark() ? 1 : clamp(Math.abs(aim.x - .5) * 2.4 - .15)   // none at noon
   }, { passive: true, signal })
+  hero.addEventListener('pointerleave', () => { aim = null }, { signal })
   function draw(now, step) {
     const time = still ? 0 : now
     // Left alone, the light wanders slowly along the valley.

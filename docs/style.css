@@ -437,13 +437,6 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
 
 [data-bg=lamp] .hero { touch-action: pan-y }
 [data-bg=lamp]:not([data-theme=dark]) .eyebrow { color: #543a12 }
-.page-light {
-  position: fixed; z-index: -1; left: -560px; top: -560px; width: 1120px; height: 1120px; border-radius: 50%; pointer-events: none; opacity: 0;
-  transition: transform .5s cubic-bezier(.2, .8, .3, 1), opacity .8s; --hour: .5;
-  background: radial-gradient(closest-side, color-mix(in srgb, #f59a4a calc(var(--hour) * 100%), #a9c4e6), transparent);
-  filter: opacity(.26);
-}
-[data-theme=dark] .page-light { background: radial-gradient(closest-side, #e2a24c, transparent); filter: opacity(.20) }
 [data-theme=dark][data-bg=lamp] h1, [data-theme=dark][data-bg=lamp] .eyebrow { text-shadow: 0 1px 22px #0c1614e6, 0 0 3px #0c161499 }
 
 [data-bg=terrain] .hero { justify-content: flex-start; padding-top: clamp(26px, 5vh, 50px); background: var(--paper) }
@@ -493,6 +486,5 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
 }
 @media (prefers-reduced-motion: reduce) {
   .arrive { animation: none }
-  .page-light { display: none }
   .hero h1, .hero .eyebrow { transition: none }
 }

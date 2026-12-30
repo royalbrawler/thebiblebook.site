@@ -111,11 +111,14 @@ def run_backgrounds(page, url):
 
     page.click("#type")
     # Each background replaces everything the previous one added.
-    pieces = {"lamp": 2, "roots": 5, "terrain": 2, "still": 0}
+    pieces = {"lamp": 1, "roots": 5, "terrain": 2, "still": 0}
     for name in ("still", "terrain", "roots", "lamp", "still", "roots"):
         page.click(f"dialog .control.{name}")
         expect(page.locator(f"dialog .control.{name}")).to_have_attribute("aria-pressed", "true")
         expect(added).to_have_count(pieces[name])
+        if name == "lamp":
+            expect(page.locator(".hero canvas")).to_have_count(1)
+            expect(page.locator(".page-light")).to_have_count(0)
         assert current() == name
     for name in ("lamp", "terrain", "roots", "terrain"):  # Faster than they load.
         page.locator(f"dialog .control.{name}").evaluate("button => button.click()")
@@ -462,6 +465,8 @@ def run_touch(page, url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(5000)
     page.goto(url + "#BG/genesis/1", wait_until="networkidle")
+    expect(page.locator("#choose span")).to_have_text("Книги")
+    expect(page.locator("#choose")).to_have_accessible_name(re.compile("Книги и глави"))
     word = '#verse-1 [data-strong="430"]'
     page.tap(word)
     expect(page.locator('#gloss')).to_contain_text('Бог')
@@ -488,6 +493,7 @@ def run_touch(page, url):
         expect(page.locator('#term-code')).to_have_text(f'Strong’s H{key}')
     page.route('**/data/BSB/EXO.json', lambda route: route.abort(), times=1)
     page.goto(url + '#BSB/genesis/50')
+    expect(page.locator("#choose span")).to_have_text("Books")
     page.locator('#verse-26').scroll_into_view_if_needed()
     expect(page.locator('#more')).to_contain_text('Try again')
     expect(page.locator('#verse-26')).to_be_visible()
