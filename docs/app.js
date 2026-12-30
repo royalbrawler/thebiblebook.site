@@ -3,6 +3,7 @@ import { init, editions, getBook, hash, parse, label, name, count, isNew,
 import { annotate, bindWords, closeWord, original, updateWords } from './hebrew.js'
 import { createStream, fetchChapter } from './stream.js'
 import { createBackground } from './background.js'
+import { createTimeline } from './timeline.js'
 
 const $ = selector => document.querySelector(selector)
 const dialog = $('dialog')
@@ -206,7 +207,8 @@ function settingsPanel() {
     surprise: t('Surprise me','Изненадай ме'), lamp: t('Valley','Долина'), roots: t('Original words','Думи от оригинала'),
     terrain: t('Mountains','Планини'), still: t('Still picture','Неподвижна картина')
   })
-  panel.append(el('p','note',t('Surprise me shows a different background on each visit.','„Изненадай ме“ показва различен фон при всяко посещение.')))
+  panel.append(el('p','note',t('Mountains: each ridge is a verse. Original words: the chapter’s own Hebrew or Greek. On a wide screen, each dot beside the text is a word. Surprise me: a different background on each visit.',
+    'Планини: всеки хребет е стих. Думи от оригинала: думите на главата на иврит или гръцки. На широк екран всяка точка до текста е дума. Изненадай ме: различен фон при всяко посещение.')))
 }
 
 function localize() {
@@ -216,7 +218,7 @@ function localize() {
   $('.skip').textContent = t('Skip to scripture', 'Към текста')
   $('nav').setAttribute('aria-label', t('Library', 'Библиотека'))
   for (const [id, text] of [
-    ['read', t('Read', 'Четене')], ['bookmarks', t('Bookmarks', 'Отметки')], ['history', t('History', 'История')],
+    ['bookmarks', t('Bookmarks', 'Отметки')], ['history', t('History', 'История')],
     ['search', t('Search the Bible', 'Търсене в Библията')], ['compare', t('Compare', 'Сравни')],
     ['hebrew', t('Word meanings', 'Значения')]
   ]) {
@@ -245,7 +247,9 @@ function updateTools() {
   $('#title').className = title.length > 18 ? 'long' : title.length > 11 ? 'medium' : ''
   document.title = label(current) + ' · ' + e + ' — ' + t('Holy Bible', 'Библия')
   describe($('#choose'),t('Books & Chapters','Книги и глави') + ' · ' + title)
-  updateChooserLabel()
+  $('#choose span').replaceChildren(el('bdi', '', name(e, b)), ' ' + current.c)
+  $('#choose span').lang = titleLanguage(e)
+  timeline.update(current)
   $('#edition span').textContent = e
   describe($('#edition'), e + ', ' + editions[e].name)
   const comparisons = available().filter(key => key !== e)
@@ -275,12 +279,6 @@ function updateTools() {
   $('#hebrew b').lang = greek ? 'grc' : 'he'
   updateBookmarks()
   background.update(current)
-}
-function updateChooserLabel() {
-  const stuck = $('.hero').getBoundingClientRect().bottom <= Math.max(0, $('.masthead').getBoundingClientRect().bottom)
-  const normal = window.innerWidth <= 500 ? t('Books','Книги') : t('Books & Chapters','Книги и глави')
-  const text = stuck ? label({ ...current, v: 0 }) : normal
-  if ($('#choose span').textContent !== text) $('#choose span').textContent = text
 }
 
 function render({ section, first, ref:chapterRef, primary, secondary, pairs, other }) {
@@ -338,7 +336,7 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
         number.dataset.edition = key
         p.append(number, el('span','copy',text))
         p.onclick = event => {
-          if (event.target.closest('button,[role=button]') || !window.getSelection().isCollapsed) return
+          if (event.target.closest('button,[data-words=on] .word') || !window.getSelection().isCollapsed) return
           versePanel(ref, text)
         }
       } else if (verse) {
@@ -360,6 +358,16 @@ function render({ section, first, ref:chapterRef, primary, secondary, pairs, oth
       if (section === stream.currentSection()) $('#hebrew').hidden = !!section.dataset.noLinks
     })
   }
+}
+
+// Scrolling down tucks the header away until the reader scrolls up or tabs into it.
+let lastY = 0
+function tuck() {
+  const y = window.scrollY
+  if (Math.abs(y - lastY) < 8) return
+  // Not before the text fills the room that this frees.
+  document.body.classList.toggle('compact', y > lastY && $('.reader').getBoundingClientRect().top < 40)
+  lastY = y
 }
 
 // The first verse on screen and its distance from the toolbar.
@@ -393,11 +401,24 @@ const stream = createStream({
   }
 })
 
+const timeline = createTimeline({ node:$('#timeline'), t, open:b => chapterPanel(b, current.e) })
 const background = createBackground({ hero:$('.hero'), passage, t, travel:go })
 
 function errorPanel(target, retry) {
   target.replaceChildren(el('p', 'note', t('Could not load the text. Check your connection.', 'Текстът не се зареди. Проверете връзката си.')),
     button(t('Try again','Опитайте отново'), retry, 'control'))
+}
+// The next chapters follow by themselves. This leads back from the first one.
+function linkPrevious(ref) {
+  const previous = adjacent(ref, -1), link = $('#previous')
+  link.hidden = !previous
+  if (!previous) return
+  if (previous.alt && count(previous.alt, previous.b) < previous.c) previous.alt = undefined  // Nothing to compare there.
+  const text = el('span', '', label(previous))
+  text.lang = titleLanguage(ref.e)
+  link.href = hash(previous)
+  link.setAttribute('aria-label', t('Previous chapter', 'Предишна глава') + ': ' + label(previous))
+  link.replaceChildren(icon('back'), text)
 }
 async function show(ref, keepPlace = false, place) {
   const id = ++generation
@@ -428,6 +449,7 @@ async function show(ref, keepPlace = false, place) {
     current = ref
     if (e !== 'BG' && e !== 'GRK') lastEnglish = e
     stream.start(page)
+    linkPrevious(ref)
     updateTools()
     remember(ref)
     if (missing || missingEnd) notify(t('Verse unavailable in this chapter.', 'Няма такъв стих в тази глава.'))
@@ -448,7 +470,9 @@ async function show(ref, keepPlace = false, place) {
       window.scrollTo(0, 0)
     }
     if (reading) passage.focus({ preventScroll: true })
-    updateChooserLabel()
+    // The page moved under a resting mouse, which did not point at anything new.
+    passage.classList.add('jumped')
+    window.addEventListener('pointermove', () => passage.classList.remove('jumped'), { once: true })
     savePlace()
   } catch (error) {
     if (id !== generation) return
@@ -766,7 +790,13 @@ function searchPanel() {
       if (ref) {
         const verses = !ref.invalid && ref.v && (await getBook(e,ref.b))[ref.c-1].verses
         if (ref.invalid || (ref.v && !verses[ref.v-1]) || (ref.to && !verses[ref.to-1])) {
-          status.textContent = t('No such passage in this translation.', 'Няма такъв откъс в този превод.')
+          const chapters = count(e, ref.b), c = Math.max(1, Math.min(ref.c, chapters)), near = { e, b:ref.b, c, alt:current.alt }
+          const length = (await getBook(e, ref.b))[c-1].verses.length
+          if (inactive()) return
+          status.textContent = t('No such passage in this translation. ', 'Няма такъв откъс в този превод. ') + (c === ref.c ?
+            t(`${label(near)} has ${length} verses.`, `${label(near)} има ${length} стиха.`) :
+            name(e, ref.b) + t(` has ${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}.`, ` има ${chapters} ${chapters === 1 ? 'глава' : 'глави'}.`))
+          results.append(button(label(near), () => go(near), 'control'))
         } else if (!inactive()) go({ e, b:ref.b, c:ref.c, v:ref.v, to:ref.to, alt:current.alt })
         return
       }
@@ -809,7 +839,6 @@ function searchPanel() {
 function bind() {
   bindWords(passage)
   $('#hebrew').onclick = toggleWords
-  $('#read').onclick = bookPanel
   $('.brand').onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
@@ -844,9 +873,9 @@ function bind() {
   $('.skip').onclick = event => { event.preventDefault(); passage.focus(); passage.scrollIntoView() }
   history.scrollRestoration = 'manual'
   window.addEventListener('hashchange', route)
-  window.addEventListener('resize', updateChooserLabel)
+  $('.masthead').addEventListener('focusin', () => document.body.classList.remove('compact'))
   window.addEventListener('scroll', () => {
-    updateChooserLabel()
+    tuck()
     clearTimeout(placeTimer)
     placeTimer = setTimeout(savePlace, 200)
   }, { passive:true })

@@ -120,7 +120,7 @@ def run_backgrounds(page, url):
 
     page.click("#type")
     # Each background replaces everything the previous one added.
-    pieces = {"lamp": 1, "roots": 5, "terrain": 2, "still": 0}
+    pieces = {"lamp": 2, "roots": 5, "terrain": 3, "still": 0}  # Two of them add the dots.
     for name in ("still", "terrain", "roots", "lamp", "still", "roots"):
         page.click(f"dialog .control.{name}")
         expect(page.locator(f"dialog .control.{name}")).to_have_attribute("aria-pressed", "true")
@@ -136,11 +136,41 @@ def run_backgrounds(page, url):
     page.reload()
     expect(added).to_have_count(pieces["terrain"])
     assert current() == "terrain"
+    # The verse named beside the mouse is the one that opens, and no other verse is shaded.
+    for x, y in ((420, 270), (640, 300), (900, 280)):
+        page.goto(url + "#BSB/john/3")
+        page.wait_for_timeout(1300)
+        page.mouse.move(x, y - 6)
+        page.mouse.move(x, y, steps=4)
+        page.wait_for_timeout(500)
+        verse = page.locator(".ridge-label").get_attribute("data-v")
+        page.mouse.click(x, y)
+        expect(page).to_have_url(url + f"#BSB/john/3/{verse}")
+        page.wait_for_timeout(300)
+        assert page.evaluate("""[...document.querySelectorAll('.verse')].filter(verse =>
+            getComputedStyle(verse).backgroundColor !== 'rgba(0, 0, 0, 0)').map(verse => verse.parentElement.dataset.v)""") == [verse]
+    # A ripple stays beside the text: a dot between words looks like punctuation.
+    page.mouse.click(720, 700)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    beside, under = page.locator(".dots").evaluate("""dots => {
+        const text = document.querySelector('#passage').getBoundingClientRect(), pen = dots.getContext('2d')
+        return [[0, text.left - 20], [text.left, text.width]].map(([x, wide]) =>
+            pen.getImageData(x, 0, wide, dots.height).data.some((value, i) => i % 4 === 3 && value)) }""")
+    assert beside and not under
+    # A verse that a link points at keeps its colour under the mouse.
+    target = page.locator(".target .verse")
+    colour = target.evaluate("verse => getComputedStyle(verse).backgroundColor")
+    target.hover()
+    page.wait_for_timeout(300)
+    assert target.evaluate("verse => getComputedStyle(verse).backgroundColor") == colour
+    page.goto(url + "#BSB/john/1")
+    page.wait_for_timeout(600)  # The header slides back.
     page.click("#compare")
     expect(page).to_have_url(url + "#BSB+WEB/john/1")
     page.wait_for_timeout(1500)
     # A tap arrives without any hovering before it.
-    page.locator(".hero").dispatch_event("click", {"clientX": 300, "clientY": 380})
+    page.locator(".hero").dispatch_event("click", {"clientX": 300, "clientY": 290})
     expect(page).to_have_url(re.compile(r"#BSB\+WEB/john/1/\d+$"))
 
     page.goto(url + "#GRK+BSB/john/1")
@@ -155,6 +185,40 @@ def run_backgrounds(page, url):
         count = page.locator(".chapter:first-child " + selector).count()
         expect(page.locator("#definition .tally")).to_have_text(f"{count} linked words in this chapter · {edition}")
         page.keyboard.press("Escape")
+
+    # The words behind the toolbar and the timeline do not answer the mouse.
+    page.goto(url + "#BSB/john/3")
+    page.set_viewport_size({"width": 1400, "height": 800})
+    page.wait_for_timeout(1200)
+    line = page.locator("#timeline").bounding_box()
+    for x in range(75, 330, 24):
+        page.mouse.move(x, line["y"] + 14)
+        expect(page.locator(".root-card")).to_be_hidden()
+        page.mouse.click(x, line["y"] + 14)
+        page.wait_for_timeout(100)
+        page.keyboard.press("Escape")
+    page.wait_for_timeout(300)
+    assert page.evaluate("scrollY") == 0
+
+    # A device that cannot keep up gets still dots, which follow the theme and the size of the window.
+    slow = page.context.browser.new_page()
+    slow.add_init_script("{ let at = 0; const real = requestAnimationFrame.bind(window); window.requestAnimationFrame = draw => real(() => draw(at += 50)) }")
+    slow.goto(url + "#BSB/john/3")
+    slow.click("#type")
+    slow.click("dialog .control.lamp")
+    slow.click("#close")
+    look = lambda: slow.locator(".dots").evaluate("""dots => {
+        const data = dots.getContext('2d').getImageData(0, 0, dots.width, dots.height).data
+        let most = 0
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3] > data[most + 3]) most = i
+        return [dots.width, data[most] > 128] }""")  # How wide, and whether the dots are light.
+    slow.wait_for_timeout(3000)
+    before = look()
+    slow.click("#theme")
+    slow.set_viewport_size({"width": 1000, "height": 700})
+    slow.wait_for_timeout(1100)
+    assert look() == [1000, not before[1]], (before, look())
+    slow.close()
 
     # A blocked background leaves the ordinary picture and a working reader.
     assert not errors, errors
@@ -293,13 +357,13 @@ def run_first_visit(page, url):
     page.goto(url)
     expect(find("#title")).to_have_text("Битие 1")
     expect(page).to_have_url(url + "#BG/genesis/1")
-    expect(find("#choose span")).to_have_text("Книги и глави")
+    expect(find("#choose")).to_have_accessible_name("Книги и глави · Битие 1")
     expect(find("html")).to_have_attribute("data-theme", "dark")
     page.emulate_media(color_scheme="light")
     expect(find("html")).to_have_attribute("data-theme", "light")
     choose_text(page, "WEB")  # Another translation leaves the menus alone.
     expect(find("#title")).to_have_text("Genesis 1")
-    expect(find("#choose span")).to_have_text("Книги и глави")
+    expect(find("#choose")).to_have_accessible_name("Книги и глави · Genesis 1")
     page.click("#type")
     page.click("dialog .control.paper")
     page.click("#close")
@@ -308,7 +372,7 @@ def run_first_visit(page, url):
         expect(find("html")).to_have_attribute("data-theme", theme)
     choose_menus(page, "en")
     expect(find("#title")).to_have_text("Genesis 1")
-    expect(find("#choose span")).to_have_text("Books & Chapters")
+    expect(find("#choose")).to_have_accessible_name("Books & Chapters · Genesis 1")
     print("Bulgarian first visit, device theme, separate menu language and Sepia passed.")
 
 
@@ -389,8 +453,10 @@ def run(page, url):
     expect(find('#dialog-title')).to_have_text('Reading settings')
     click('#close')
     expect(find('html')).to_have_attribute('data-hints', 'true')
+    expect(find('#passage [role=button]')).to_have_count(0)  # Screen readers read the verses as plain text.
     find('#verse-1 .word').first.focus()
     page.keyboard.press('ArrowRight')
+    expect(find('#passage [role=button]')).to_have_count(1)
     expect(find('#term-code')).to_have_text('Strong’s H430')
     page.keyboard.press('Escape')
     page.evaluate('document.activeElement.blur()')
@@ -403,6 +469,7 @@ def run(page, url):
     expect(title).to_have_text("Genesis 2")
     expect(page).to_have_url(url + "#BSB/genesis/2")
     expect(find('#choose span')).to_have_text('Genesis 2')
+    page.wait_for_timeout(500)  # The header slides away.
     click('#share')
     expect(find('#panel')).to_contain_text(url + '#BSB/genesis/2')
     click('#close')
@@ -504,7 +571,13 @@ def run(page, url):
     click("#search")
     page.fill("input","John 3:99")
     page.press("input","Enter")
-    expect(find(".results")).to_contain_text("No such passage")
+    expect(find(".results")).to_contain_text("No such passage in this translation. John 3 has 36 verses.")
+    page.fill("input","Йоан 45")
+    page.press("input","Enter")
+    expect(find(".results")).to_contain_text("John has 21 chapters.")
+    find(".results button").click()
+    expect(title).to_have_text("John 21")
+    click("#search")
     page.fill("input","Let there be light")
     page.press("input","Enter")
     expect(find(".result").first).to_contain_text("Genesis 1:3", timeout=20000)
@@ -592,6 +665,115 @@ def run(page, url):
     print("Reader, deep links, navigation, comparison, settings, search and bookmarks passed.")
 
 
+def run_timeline(page, url):
+    """The line of books, and the header that makes room while reading on."""
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(6000)
+    find = page.locator
+    bars = find("#timeline i:visible")
+    bar = lambda b: find(f'#timeline i[data-b="{b}"]')
+    fill = lambda: find("#timeline").evaluate("line => [line.querySelector('.current').dataset.b, +line.style.getPropertyValue('--read')]")
+    page.goto(url + "#BSB/amos/6")
+    expect(find("#choose span")).to_have_text("Amos 6")
+    expect(bars).to_have_count(66)
+    assert fill() == ["29", 6 / 9]
+    bar(29).hover()
+    expect(find(".book-label")).to_have_text("Amoschapter 6 of 9")
+    bar(18).hover()
+    expect(find(".book-label")).to_have_text("Psalms150 chapters")
+    bar(18).click()
+    page.wait_for_timeout(300)  # The click must not reach the panel and close it.
+    expect(find("#dialog-title")).to_have_text("Psalms")
+    expect(find(".book-label")).to_be_hidden()
+    find(".chapters button").nth(22).click()
+    expect(find("#choose span")).to_have_text("Psalms 23")
+    assert fill() == ["18", 23 / 150]
+    find('[data-chapter="18-24"]').evaluate("chapter => chapter.scrollIntoView()")  # It fills while reading on.
+    expect(find("#title")).to_have_text("Psalms 24")
+    assert fill() == ["18", 24 / 150]
+    for edition, books in (("WEB", 80), ("BG", 77), ("GRK", 27)):
+        choose_text(page, edition)
+        expect(bars).to_have_count(books)
+
+    # The chapter before the first one on the page, also when only one of two compared texts has it.
+    previous = find("#previous")
+    expect(previous).to_be_hidden()  # Matthew 1 is the first chapter in Greek.
+    page.goto(url + "#WEB+BSB/matthew/1")
+    expect(previous).to_be_visible()
+    assert "+" not in previous.get_attribute("href")
+    page.goto(url + "#BSB+WEB/john/3")
+    expect(previous).to_have_text("John 2")
+    previous.click()
+    expect(page).to_have_url(url + "#BSB+WEB/john/2")
+    expect(find("#title")).to_have_text("John 2")
+
+    page.goto(url + "#BSB/john/3")
+    expect(find("#title")).to_have_text("John 3")
+    page.mouse.move(640, 600)
+    bottom = lambda: round(find(".bar").evaluate("bar => bar.getBoundingClientRect().bottom"))
+    def settles(at):
+        for _ in range(20):
+            if bottom() == at:
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError((bottom(), at))
+    page.evaluate("scrollTo(0, 150)")  # The banner is still in view.
+    page.wait_for_timeout(400)
+    expect(find("body")).not_to_have_class(re.compile("compact"))
+    page.evaluate("scrollTo(0, 900)")
+    page.wait_for_timeout(60)
+    before = find("#verse-9").evaluate("row => row.getBoundingClientRect().top")
+    settles(51)
+    assert find("#verse-9").evaluate("row => row.getBoundingClientRect().top") == before
+    assert find(".masthead").evaluate("head => head.getBoundingClientRect().bottom") <= 0
+    box = find("#choose").bounding_box()  # The buttons in the strip stay where they are seen.
+    page.mouse.move(box["x"] + 30, box["y"] + 15)
+    page.wait_for_timeout(500)
+    page.mouse.click(box["x"] + 30, box["y"] + 15)
+    expect(find("#dialog-title")).to_have_text("Books & Chapters")
+    page.click("#close")
+    assert bottom() == 51
+    page.evaluate("document.querySelector('#type').focus({ preventScroll: true })")  # Tabbing into a hidden button.
+    settles(167)
+    page.evaluate("scrollBy(0, 60)")
+    settles(51)
+    page.evaluate("scrollBy(0, -60)")
+    settles(167)
+    page.click("#search")
+    page.keyboard.type("Romans 8")
+    page.keyboard.press("Enter")
+    expect(find("#title")).to_have_text("Romans 8")
+    page.wait_for_timeout(500)
+    page.evaluate("scrollTo(0, 900)")  # The search button has the focus again.
+    settles(51)
+
+    # Selecting text across the timeline opens nothing.
+    page.evaluate("scrollTo(0, 0)")
+    page.wait_for_timeout(600)
+    text, line = find("#verse-1 .copy").bounding_box(), find("#timeline").bounding_box()
+    page.mouse.move(text["x"] + 60, text["y"] + 10)
+    page.mouse.down()
+    page.mouse.move(line["x"] + 300, line["y"] + 15, steps=5)
+    expect(find(".book-label")).to_be_hidden()
+    page.mouse.up()
+    page.wait_for_timeout(300)
+    expect(find("dialog")).to_be_hidden()
+
+    # A narrow toolbar shortens the name of the book but never the chapter.
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 800})
+        for place in ("BSB/2-thessalonians/3", "BG/1-corinthians/13"):
+            page.goto(url + "#" + place)
+            expect(find("#choose span")).to_contain_text(place.split("/")[2])
+            assert find("#choose span").evaluate("""box => {
+                const range = document.createRange()
+                range.selectNodeContents(box.lastChild)
+                return range.getBoundingClientRect().right <= box.getBoundingClientRect().right }"""), (width, place)
+    assert not errors, errors
+    print("Timeline and compact header passed.")
+
+
 def run_greek(page, url):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -662,7 +844,7 @@ def run_touch(page, url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.set_default_timeout(5000)
     page.goto(url + "#BG/genesis/1", wait_until="networkidle")
-    expect(page.locator("#choose span")).to_have_text("Книги")
+    expect(page.locator("#choose span")).to_have_text("Битие 1")
     expect(page.locator("#choose")).to_have_accessible_name(re.compile("Книги и глави"))
     word = '#verse-1 [data-strong="430"]'
     page.tap(word)
@@ -691,7 +873,7 @@ def run_touch(page, url):
     page.route('**/data/BSB/EXO.json', lambda route: route.abort(), times=1)
     page.goto(url + '#BSB/genesis/50')
     choose_menus(page, "en")
-    expect(page.locator("#choose span")).to_have_text("Books")
+    expect(page.locator("#choose span")).to_have_text("Genesis 50")
     page.locator('#verse-26').scroll_into_view_if_needed()
     expect(page.locator('#more')).to_contain_text('Try again')
     expect(page.locator('#verse-26')).to_be_visible()
@@ -699,9 +881,46 @@ def run_touch(page, url):
     expect(page.locator('.chapter-break')).to_have_text('Exodus 1')
     page.locator('[data-chapter="1-1"]').evaluate('s => s.scrollIntoView()')
     expect(page.locator('#title')).to_have_text('Exodus 1')
+    page.wait_for_timeout(500)  # The header slides away.
     page.tap('#compare')
     expect(page.locator('#verse-1 .verse')).to_have_count(2)
     expect(page.locator('#title')).to_have_text('Exodus 1')
+
+    # A finger slides along the timeline, sees the names and lets go. A tap opens a book too.
+    spot = lambda b: page.locator(f'#timeline i[data-b="{b}"]').evaluate(
+        "bar => { const box = bar.getBoundingClientRect(); return [box.x + box.width / 2, box.bottom - 3] }")
+    page.evaluate("scrollTo(0, 0)")
+    page.wait_for_timeout(500)
+    touch = page.context.new_cdp_session(page)
+    send = lambda kind, *point: touch.send("Input.dispatchTouchEvent",
+        {"type": kind, "touchPoints": [{"x": point[0], "y": point[1]}] if point else []})
+    send("touchStart", *spot(5))
+    for b in (9, 15, 18):
+        send("touchMove", *spot(b))
+    expect(page.locator(".book-label")).to_have_text("Psalms150 chapters")
+    send("touchEnd")
+    page.wait_for_timeout(400)
+    expect(page.locator("#dialog-title")).to_have_text("Psalms")
+    page.tap("#close")
+    page.touchscreen.tap(*spot(22))
+    page.wait_for_timeout(400)
+    expect(page.locator("#dialog-title")).to_have_text("Isaiah")
+    page.tap("#close")
+    page.tap("#choose")
+    expect(page.locator("#dialog-title")).to_have_text("Books & Chapters")
+    page.tap("#close")
+    # The same in the low strip, which a tap does not keep open.
+    page.evaluate("scrollTo(0, 900)")
+    page.wait_for_timeout(600)
+    send("touchStart", *spot(18))
+    expect(page.locator(".book-label")).to_be_visible()
+    label = page.locator(".book-label").bounding_box()
+    send("touchCancel")
+    assert label["y"] >= 0 and label["y"] + label["height"] < spot(18)[1], label
+    page.tap("#save")
+    page.evaluate("scrollBy(0, 200)")
+    page.wait_for_timeout(500)
+    assert page.locator(".bar").bounding_box()["y"] < 0
     assert not errors, errors
     print("Touch, long scrolling, restored chapters, Synodal word links and failed-load retry passed.")
 
@@ -714,6 +933,7 @@ if __name__ == "__main__":
         try:
             url = f"http://127.0.0.1:{server.server_port}/web_bible/"
             run(fixed_background(browser.new_page()), url)
+            run_timeline(fixed_background(browser.new_page()), url)
             run_greek(fixed_background(browser.new_page()), url)
             run_returning(fixed_background(browser.new_page()), url)
             run_first_visit(browser.new_page(locale="bg-BG", color_scheme="dark"), url)

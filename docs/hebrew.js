@@ -51,13 +51,8 @@ export function updateWords(container) {
   if (!on()) closeWord()
   for (const verse of container.querySelectorAll('.copy')) {
     verse.querySelectorAll('.word').forEach((word, i) => {
-      if (on()) {
-        word.setAttribute('role','button')
-        word.tabIndex = i ? -1 : 0
-      } else {
-        word.removeAttribute('role')
-        word.removeAttribute('tabindex')
-      }
+      if (on()) word.tabIndex = i ? -1 : 0
+      else word.removeAttribute('tabindex')
     })
   }
 }
@@ -166,10 +161,13 @@ export function bindWords(passage) {
     if (word === pinned) closeWord()
     else showWord(word, true)
   })
+  // Only the word in focus is announced as a button, so that a screen reader reads a verse as plain text.
   passage.addEventListener('focusin', event => {
+    if (event.target.matches('.word')) event.target.setAttribute('role', 'button')
     if (event.target.matches('.word:focus-visible')) showWord(event.target, false)
   })
   passage.addEventListener('focusout', event => {
+    if (event.target.matches('.word')) event.target.removeAttribute('role')
     if (event.target === active) closeWord()
   })
   passage.addEventListener('keydown', event => {

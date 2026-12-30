@@ -104,11 +104,11 @@ export function create({ hero, t, travel, signal }) {
       return row
     })
     hovered = pointer ? ridgeAt(pointer) : -1
-    lines.forEach((row, i) => {
+    lines.forEach((row, i) => {  // Lift a copy: clicks must meet the same ridges as the label.
       const ridge = ridges[i], depth = ridges.length === 1 ? .7 : i / (ridges.length - 1)
       if (pointer && hovered >= 0) {
         const near = Math.exp(-((i - hovered) ** 2) / 9) * lift * 30
-        if (near > .3) for (let j = 0; j <= columns; j++) row[j] -= near * Math.exp(-(((j * step - pointer.x) / 150) ** 2))
+        if (near > .3) row = row.map((y, j) => y - near * Math.exp(-(((j * step - pointer.x) / 150) ** 2)))
       }
       const edge = new Path2D()
       row.forEach((y, j) => j ? edge.lineTo(j * step, y) : edge.moveTo(0, y))

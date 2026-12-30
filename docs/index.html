@@ -46,8 +46,7 @@
     <div class="topbar">
       <a class="brand" href="./" aria-label="Holy Bible home"><img src="assets/book.svg" width="47" height="42" alt="">Holy Bible</a>
       <nav aria-label="Library">
-        <button id="read" aria-current="page"><svg><use href="assets/icons.svg#book"/></svg><span>Read</span></button>
-        <button id="bookmarks" aria-label="Bookmarks"><svg><use href="assets/icons.svg#bookmark"/></svg><span>Bookmarks</span></button>
+        <button id="bookmarks" aria-label="Bookmarks"><svg><use href="assets/icons.svg#bookmarks"/></svg><span>Bookmarks</span></button>
         <button id="history" aria-label="History"><svg><use href="assets/icons.svg#history"/></svg><span>History</span></button>
       </nav>
       <button id="search" aria-label="Search the Bible" aria-keyshortcuts="/">
@@ -73,13 +72,11 @@
         <path d="M64 6c.6 4.5 1.8 6 5 7-3.2 1-4.4 2.5-5 7-.6-4.5-1.8-6-5-7 3.2-1 4.4-2.5 5-7Z"/>
       </svg>
     </div>
-    <div class="tools-wrap">
+    <div class="tools-wrap"><div class="bar">
       <div class="tools">
         <div class="group">
-          <button id="choose" class="control primary" aria-haspopup="dialog">
-            <svg><use href="assets/icons.svg#book"/></svg><span>Books &amp; Chapters</span><svg class="small"><use href="assets/icons.svg#down"/></svg>
-          </button>
-          <button id="edition" class="control" aria-haspopup="dialog"><span></span><svg class="small"><use href="assets/icons.svg#down"/></svg></button>
+          <button id="choose" aria-haspopup="dialog"><span>Books &amp; Chapters</span><svg class="small"><use href="assets/icons.svg#down"/></svg></button>
+          <button id="edition" aria-haspopup="dialog"><span></span><svg class="small"><use href="assets/icons.svg#down"/></svg></button>
         </div>
         <div class="group actions">
           <button id="hebrew" aria-pressed="true" hidden><b lang="he" aria-hidden="true">א</b><span>Word meanings</span></button>
@@ -89,14 +86,16 @@
           <button id="share" class="icon" title="Share chapter" aria-label="Share chapter"><svg><use href="assets/icons.svg#share"/></svg></button>
         </div>
       </div>
+      <div id="timeline"><span class="book-label" aria-hidden="true" hidden></span></div>
       <div id="columns" hidden></div>
-    </div>
+    </div></div>
     <div class="reader">
       <div id="failed" role="alert">
         <p class="note" lang="en">The reader could not load. Check your connection.</p>
         <p class="note" lang="bg">Четецът не се зареди. Проверете връзката си.</p>
         <button class="control" onclick="location.reload()">Try again · <span lang="bg">Опитайте отново</span></button>
       </div>
+      <a id="previous" hidden></a>
       <article id="passage" aria-labelledby="title" tabindex="-1">
         <noscript>Enable JavaScript to choose a book and read the Bible.</noscript>
       </article>

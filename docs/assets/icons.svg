@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
-  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3.5 2 4v15c4-.5 7 0 10 2 3-2 6-2.5 10-2V4c-4-.5-7 0-10 2v15"/></symbol>
+  <symbol id="bookmarks" viewBox="0 0 24 24"><path d="M4 7h10a1 1 0 0 1 1 1v13.5l-6-4-6 4V8a1 1 0 0 1 1-1Zm4-4h11a1 1 0 0 1 1 1v13.5"/></symbol>
   <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z"/></symbol>
   <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7.1M3 5.5V11h5.5M12 7.5V12l3.3 2"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.5"/><path d="m16 16 5 5"/></symbol>

@@ -126,7 +126,7 @@ export function create({ hero, passage, t, signal }) {
   addEventListener('scroll', clearHover, { signal, passive: true })
   addEventListener('blur', clearHover, { signal })
   passage.addEventListener('pointerout', event => { if (event.target.closest('.word')) light(null) }, { signal })
-  const busy = 'button, a, input, dialog, .verse, .masthead, .tools, #definition, .hero h1, .opening, .eyebrow'
+  const busy = 'button, a, input, dialog, .verse, .masthead, .bar, #definition, .hero h1, .opening, .eyebrow'
   function hit(event) {
     if (event.target.closest?.(busy)) return null
     const shift = fixed ? 0 : -scrollY + hero.offsetTop

@@ -1,4 +1,4 @@
-// The banner behind the title. index.html picks one before the first paint.
+// The banner behind the title and the dots beside the text. index.html picks one before the first paint.
 const root = document.documentElement
 const MOVING = ['lamp', 'roots', 'terrain']
 
@@ -12,9 +12,11 @@ export function createBackground(parts) {
     root.dataset.bg = name
     if (name === 'still') return
     try {
-      const { create } = await import('./backgrounds/' + name + '.js')
+      const names = name === 'roots' ? [name] : [name, 'dots']  // Original words fills the margins itself.
+      const modules = await Promise.all(names.map(file => import('./backgrounds/' + file + '.js')))
       if (signal.aborted) return
-      active = create({ ...parts, signal })
+      const layers = modules.map(({ create }) => create({ ...parts, signal }))
+      active = { update: ref => Promise.all(layers.map(layer => layer.update(ref))) }
       draw()
     } catch (error) {
       if (signal.aborted) return

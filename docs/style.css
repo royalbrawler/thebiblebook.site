@@ -88,7 +88,7 @@ svg.small { width: 16px; height: 16px; stroke-width: 2 }
 .skip { position: fixed; inset: -100px auto auto 12px; z-index: 20; padding: 12px; background: var(--paper) }
 .skip:focus { top: 8px }
 .icon { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0 }
-.icon:hover, #language:hover, #compare:hover, #hebrew:hover, .column:hover { background: var(--soft) }
+.icon:hover, #language:hover, #compare:hover, #hebrew:hover, #edition:hover, .column:hover { background: var(--soft) }
 .masthead { position: sticky; top: 0; z-index: 4; background: var(--paper); box-shadow: 0 1px var(--line) }
 .topbar {
   max-width: 1536px; margin: auto; height: var(--mast); padding: 0 clamp(28px, 5vw, 88px);
@@ -99,11 +99,9 @@ svg.small { width: 16px; height: 16px; stroke-width: 2 }
 [data-theme=dark] .brand img { filter: brightness(2.4) saturate(.5) }
 nav, .preferences, .group, .tools, #columns, .dialog-head, .examples, .options { display: flex; align-items: center }
 nav { gap: clamp(20px, 2.45vw, 44px); align-self: stretch; margin-left: clamp(16px, 3.2vw, 62px); margin-right: auto }
-nav button { position: relative; align-self: stretch; font-size: 15px; font-weight: 550; color: var(--muted) }
+nav button { align-self: stretch; font-size: 15px; font-weight: 550; color: var(--muted) }
 nav svg { width: 19px; height: 19px }
-nav button:hover, nav [aria-current] { color: var(--green) }
-nav [aria-current] { font-weight: 700 }
-nav [aria-current]::after { content: ""; height: 3px; border-radius: 2px; position: absolute; inset: auto -2px 0; background: var(--green) }
+nav button:hover { color: var(--green) }
 #search {
   border: 1px solid var(--line); background: color-mix(in srgb, var(--soft) 64%, transparent);
   border-radius: 11px; height: 42px; min-width: 195px; width: clamp(195px, 20.5vw, 336px);
@@ -150,15 +148,57 @@ h1.long { font-size: clamp(39px, 3.7vw, 68px) }
 [data-theme=dark] .eyebrow, [data-theme=dark] .sprig { color: var(--gold) }
 
 /* Keep navigation within reach while scrolling long chapters. */
-.tools-wrap { position: sticky; top: var(--mast); background: var(--paper); z-index: 3 }
+.tools-wrap { position: sticky; top: var(--mast); z-index: 3; pointer-events: none }
+.bar { position: relative; background: var(--paper); pointer-events: auto }
+/* While reading on, only a low strip of the toolbar stays. The layout keeps its place, so the text never jumps. */
+body { --tall: 85px; --low: 51px; --above: var(--mast); --tuck: 0 }
+body.compact { --tuck: 1 }
+.masthead { translate: 0 calc(var(--tuck) * -101%) }
+.bar { translate: 0 calc(var(--tuck) * (var(--low) - var(--tall) - var(--above))) }
+.tools { translate: 0 calc(var(--tuck) * ((var(--tall) - var(--low)) / 2 + 5px)) }
+.tools .group { scale: calc(1 - .2 * var(--tuck)); transform-origin: left }
+.tools .actions { transform-origin: right }
+.masthead, .bar, .tools, .group { transition: translate .34s cubic-bezier(.2, .8, .2, 1), scale .34s cubic-bezier(.2, .8, .2, 1) }
 @media (max-height: 530px) {
   .masthead { position: relative }
   .tools-wrap { top: 0 }
+  body { --above: 0px }
 }
-.tools, .reader, #columns { width: var(--width); margin-inline: auto }
+.reader, #columns { width: var(--width); margin-inline: auto }
 .tools {
-  min-height: 91px; justify-content: space-between; gap: 12px; padding: 12px 0;
-  border-bottom: 1px solid var(--line); color: var(--green); font-size: 15px; font-weight: 600;
+  max-width: 1536px; height: calc(var(--tall) - 25px); margin-inline: auto; padding: 0 clamp(28px, 5vw, 88px); gap: 14px; justify-content: space-between;
+  color: var(--green); font-size: 15px; font-weight: 600;
+}
+#choose {
+  height: 44px; min-width: 0; padding: 0 13px 0 20px; gap: 9px; border-radius: 4px 9px 9px 4px;
+  font: 560 21px/1.2 var(--serif); letter-spacing: -.015em; color: #fffef7;
+  background: linear-gradient(90deg, #0000002e 7px, #ffffff38 7px 8px, transparent 8px) var(--solid);  /* A book and its spine. */
+}
+#choose:hover { background-color: #416952 }
+/* The rule under the toolbar is the whole Bible. */
+#timeline {
+  position: relative; max-width: 1536px; height: 25px; margin-inline: auto; padding: 0 clamp(28px, 5vw, 88px) 4px;
+  display: flex; align-items: flex-end; gap: 2px; cursor: pointer; touch-action: pan-y; user-select: none;
+}
+#timeline i {
+  flex: 1 1 0; min-width: 0; height: 20px; border-radius: 2px; background: color-mix(in srgb, var(--green) 26%, var(--paper));
+  transform-origin: bottom; scale: 1 calc(.25 + .75 * var(--swell, 0)); transition: scale .3s cubic-bezier(.2, .8, .3, 1);
+}
+#timeline .new { background: color-mix(in srgb, var(--gold) 42%, var(--paper)) }
+#timeline .first { margin-left: 8px }
+#timeline .aim { background: var(--gold) }
+#timeline .current {
+  min-width: 34px; height: calc(11px + 9px * var(--swell, 0)); scale: none; transition: height .3s cubic-bezier(.2, .8, .3, 1);
+  background: linear-gradient(90deg, var(--green) max(5px, var(--read, 0) * 100%), var(--tint) 0); box-shadow: inset 0 0 0 1px var(--green);
+}
+.book-label {
+  position: absolute; top: calc(100% + 7px); translate: -50% 0; z-index: 1; pointer-events: none; white-space: nowrap; padding: 6px 13px 7px;
+  border-radius: 10px; background: var(--paper); color: var(--green); font: 560 18px/1.3 var(--serif); box-shadow: 0 0 0 1px var(--outline), 0 8px 24px #1c281f26;
+}
+.book-label small { font: 500 13px var(--sans); color: var(--muted); margin-left: 9px }
+@media (hover: none) {  /* Clear of the finger, and small enough for the low strip. */
+  .book-label { top: auto; bottom: calc(100% + 4px) }
+  .compact .book-label { bottom: 100%; padding-block: 1px 3px; font-size: 15px }
 }
 .group { gap: 12px; min-width: 0 }
 .control {
@@ -168,10 +208,9 @@ h1.long { font-size: clamp(39px, 3.7vw, 68px) }
 .control:hover:not(:disabled), .control[aria-pressed=true] { background: var(--tint); border-color: var(--green) }
 .control.primary { color: #fffef7; background: var(--solid); border-color: var(--solid) }
 .control.primary:hover { color: white; background: #416952; border-color: #416952 }
-#choose { gap: 11px; min-width: 0 }
-#choose span, .column span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-#choose svg:first-child { width: 19px; height: 19px }
-#edition { gap: 16px }
+#choose span { display: flex; gap: .25em; min-width: 0 }  /* Only the book's name is shortened, never the chapter. */
+#choose bdi, .column span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+#edition { gap: 7px; height: 40px; padding: 0 10px; border-radius: 7px }
 .actions { gap: 8px; flex-shrink: 0 }
 #compare, #hebrew { font-size: 14.5px; height: 40px; border-radius: 7px; padding: 0 10px }
 #hebrew b { font: 500 24px/1 Georgia, "Times New Roman", serif; margin-top: -3px }
@@ -183,6 +222,12 @@ h1.long { font-size: clamp(39px, 3.7vw, 68px) }
 .column { flex: 1; min-width: 0; color: var(--green); justify-content: flex-start; font-size: 14px; font-weight: 700; padding: 8px 10px; border-radius: 6px }
 .column span { font-weight: 400; color: var(--muted) }
 .column svg { width: 16px; height: 16px }
+#previous {
+  display: flex; position: relative; width: fit-content; align-items: center; gap: 7px; height: 36px; margin: 10px 0 -22px 5px;
+  color: var(--green); font-size: 14.5px; font-weight: 600; text-decoration: none;
+}
+#previous:hover { text-decoration: underline; text-underline-offset: 4px }
+#previous svg { width: 17px; height: 17px }
 #passage {
   padding: 34px 7px 40px;
   font: 400 var(--reading-size)/1.68 var(--serif);
@@ -215,7 +260,7 @@ h1.long { font-size: clamp(39px, 3.7vw, 68px) }
   padding-top: .33em; justify-content: flex-start; font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
-  .verse:not(.saved):hover { background: var(--soft); box-shadow: 0 0 0 4px var(--soft) }
+  #passage:not(.jumped) .verse:not(.saved, .target *):hover { background: var(--soft); box-shadow: 0 0 0 4px var(--soft) }
 }
 .chapter { display: flow-root }
 .chapter-break {
@@ -281,6 +326,11 @@ dialog::backdrop { background: #19231b66; backdrop-filter: blur(3px) }
 .field:focus-within { border-color: var(--green) }
 .field input { width: 100%; min-width: 0; color: var(--ink); height: 42px; border: 0; background: none; outline: none; font-size: 16px }
 .field input::placeholder { color: var(--muted) }
+.field input::-webkit-search-cancel-button {
+  appearance: none; width: 18px; height: 18px; background: var(--muted); cursor: pointer;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2.2' stroke-linecap='round'><path d='m6 6 12 12M18 6 6 18'/></svg>");
+}
+.results h3:first-child { margin-top: 20px }
 .tabs { display: flex; font-size: 14px; font-weight: 600; margin: 12px 0 16px; border-bottom: 1px solid var(--line); gap: 20px }
 .tabs button { color: var(--muted); padding: 12px 0; border-bottom: 2px solid transparent }
 .tabs [aria-pressed=true] { border-color: var(--green); color: var(--green) }
@@ -333,6 +383,10 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   .preferences { gap: 1px }
   .hero::before { background-size: cover }
 }
+@media (max-width: 1250px) {
+  #hebrew span, #compare span { display: none }
+  #hebrew, #compare { width: 40px; padding: 0 }
+}
 @media (max-width: 1000px) {
   body { --mast: 72px }
   .topbar { gap: 14px }
@@ -345,12 +399,14 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   #search span, kbd { display: none }
   .hero { height: 205px }
   h1 { font-size: 67px }
-  .tools { min-height: 80px }
 }
 @media (max-width: 820px) {
-  #hebrew span { display: none }
-  #hebrew { width: 36px; padding-inline: 0 }
-  nav span, #read { display: none }
+  .tools, #timeline { padding-inline: 4vw }
+  #timeline { gap: 1px }
+  #timeline .first { margin-left: 5px }
+  #timeline .current { min-width: 24px }
+  #choose { font-size: 18px; padding: 0 9px 0 17px }
+  nav span { display: none }
   .topbar { gap: 3px; padding: 0 4vw }
   nav { margin-left: auto; margin-right: 0; gap: 0 }
   nav button { width: 40px; color: var(--green) }
@@ -364,15 +420,13 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   h1.medium { font-size: 42px }
   h1.long { font-size: 34px }
   #passage { padding-inline: 1px }
+  #previous { margin-left: -1px }
   .column span { display: none }
   .parallel .verse-row { flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 14px }
   .parallel .verse { width: 100%; grid-template-columns: 2.15em 1fr; font-size: .94em }
   .parallel .verse.unpaired { display: none }
   .parallel .verse .number { display: block; text-align: left; align-self: start }
   .parallel .verse .number::before { content: attr(data-edition); display: block; font-size: .9em; color: var(--green) }
-}
-@media (max-width: 690px) {
-  #compare span { display: none }
 }
 @media (max-width: 620px) {
   body { --gutter: 5vw; --mast: 63px }
@@ -392,13 +446,13 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   h1 { font-size: 49px; margin: 9px 0 11px }
   h1.medium, h1.long { font-size: clamp(30px,7vw,39px); line-height: 1; max-width: 79%; text-wrap: balance }
   .sprig { width: 82px; height: 18px }
-  .tools { min-height: 70px; padding: 10px 0; gap: 4px }
   .group { gap: 7px }
   .actions { gap: 1px; margin-right: -6px }
   .control { font-size: 14px; padding-inline: 11px; height: 40px }
-  #choose, #edition { gap: 7px; padding-inline: 10px; font-size: 13px; height: 44px }
+  #edition { height: 44px; padding: 0 6px }
+  .tools { gap: 4px }
   #hebrew, #compare, .actions button { padding: 0; width: clamp(34px, 11.2vw, 44px); height: 44px; margin: 0 }
-  #compare span, .divider { display: none }
+  .divider { display: none }
   #passage { padding-top: 25px; padding-bottom: 24px; font-size: calc(var(--reading-size) * .91); line-height: 1.58 }
   [data-font=sans] #passage { font-size: calc(var(--reading-size) * .86) }
   .section-title { font-size: 1.34em }
@@ -416,13 +470,13 @@ blockquote { font: 400 20px/1.55 var(--serif); margin-bottom: 14px }
   .font-step { gap: 5px; font-size: 14px }
 }
 @media (max-width: 435px) {
-  #choose svg:first-child { display: none }
-  #choose, #edition { gap: 4px; padding-inline: 9px }
+  .tools svg.small { display: none }
+  .tools .group { gap: 2px }
 }
 @media (max-width: 365px) {
+  #choose { font-size: 16px; padding: 0 5px 0 13px; gap: 4px }
   .brand { gap: 4px; font-size: 19px }
   .brand img { width: 27px }
-  #choose, #edition { padding-inline: 7px; font-size: 12px }
   .tabs { font-size: 11px }
 }
 
@@ -440,10 +494,11 @@ html[lang=bg] { --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif
 .link { color: var(--green); font-size: 14px; text-decoration: underline; text-underline-offset: 4px; padding: 12px 0 0 }
 @media (forced-colors: active) {
   [aria-pressed=true], [aria-current=true] { outline: 3px solid Highlight; outline-offset: -3px }
+  #timeline { forced-color-adjust: none }
 }
 
 /* Moving backgrounds. background.js names the current one on the root element. */
-[data-bg]:not([data-bg=still]) .hero { height: clamp(270px, 44vh, 440px) }
+[data-bg]:not([data-bg=still]) .hero { height: clamp(240px, 31vh, 340px) }
 [data-bg]:not([data-bg=still]) .sprig { display: none }
 [data-bg]:not([data-bg=still]) .eyebrow { text-transform: none; letter-spacing: 0; padding: 0; font: 500 17px var(--serif) }
 [data-bg]:not([data-bg=still]) .eyebrow::before, [data-bg]:not([data-bg=still]) .eyebrow::after { content: none }
@@ -470,8 +525,7 @@ html[lang=bg] { --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif
 
 [data-bg=roots] .hero { background: none; overflow: clip visible }
 [data-bg=roots] h1 { color: var(--green); position: relative }
-[data-bg=roots] .tools-wrap { background: none; pointer-events: none }
-[data-bg=roots] .tools, [data-bg=roots] #columns { background: var(--paper); pointer-events: auto }
+.dots { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none }
 .root-field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none }
 .giant {
   position: absolute; left: 50%; top: 47%; translate: -50% -50%; z-index: -1; white-space: nowrap; pointer-events: none;
@@ -494,7 +548,7 @@ html[lang=bg] { --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif
 .arrive { animation: arrive 1.8s ease-out; border-radius: 4px }
 
 @media (max-width: 760px) {
-  [data-bg]:not([data-bg=still]) .hero { height: 250px }
+  [data-bg]:not([data-bg=still]) .hero { height: 200px }
   [data-bg=terrain] .hero { padding-top: 20px }
   [data-bg=terrain] h1 { margin-top: 5px }
   .opening { font-size: 15px; max-width: 320px }
@@ -503,7 +557,7 @@ html[lang=bg] { --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif
   [data-bg] .hero, [data-bg]:not([data-bg=still]) .hero { height: max(112px, 32vh); padding-top: 0; justify-content: center }
   [data-bg] h1, [data-bg] h1.medium, [data-bg] h1.long { font-size: 36px; margin: 4px 0 }
   .sprig, .opening { display: none }
-  .tools { min-height: 60px; padding: 7px 0 }
+  body { --tall: 71px }
   #passage { padding-top: 16px }
 }
 @media (max-width: 1176px) {
@@ -511,5 +565,5 @@ html[lang=bg] { --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif
 }
 @media (prefers-reduced-motion: reduce) {
   .arrive { animation: none }
-  .hero h1, .hero .eyebrow { transition: none }
+  .hero h1, .hero .eyebrow, #timeline i, .masthead, .bar, .tools, .group { transition: none }
 }
